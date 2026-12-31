@@ -782,10 +782,45 @@
     return copy;
   }
 
-  function buildDeck(pack, level, category) {
-    return shuffle(pack.CARDS.filter(function (card) {
+  function buildDecks(pack, level, category) {
+    var pool = pack.CARDS.filter(function (card) {
       return card.level === level && (category === 'mix' || card.type === category);
-    }));
+    });
+    return {
+      truth: shuffle(pool.filter(function (card) { return card.type === 'truth'; })),
+      dare: shuffle(pool.filter(function (card) { return card.type === 'dare'; }))
+    };
+  }
+
+  function takeCard(type) {
+    if (!game || !game.decks) return null;
+    var deck = game.decks[type];
+    if (!deck || !deck.length) {
+      var pool = game.pack.CARDS.filter(function (card) {
+        return card.level === game.level && card.type === type && card.id !== game.lastId;
+      });
+      game.decks[type] = shuffle(pool);
+      deck = game.decks[type];
+    }
+    if (!deck.length) return null;
+    var card = deck.pop();
+    if (deck.length && card.id === game.lastId) {
+      var other = deck.pop();
+      deck.push(card);
+      card = other;
+    }
+    return card;
+  }
+
+  function availableTypes() {
+    if (!game) return [];
+    if (game.category === 'truth') return ['truth'];
+    if (game.category === 'dare') return ['dare'];
+    return ['truth', 'dare'];
+  }
+
+  function typeLabel(type) {
+    return type === 'truth' ? 'Правда' : 'Действие';
   }
 
   function startGame(source) {
@@ -812,8 +847,10 @@
       category: source.category,
       timer: source.timer,
       stopWord: source.stopWord,
-      deck: buildDeck(pack, source.level, source.category),
+      decks: buildDecks(pack, source.level, source.category),
       lastId: null,
+      lastType: null,
+      choosing: true,
       current: null,
       playerIndex: 0,
       completed: 0,
@@ -835,36 +872,129 @@
     if (levelLabel) levelLabel.textContent = game.pack.LEVEL_BY_NUMBER[game.level].label;
 
     showScreen('game', { focus: false });
-    drawNextCard();
+    showChoice({ focus: true });
     playSound('start');
-    setGameStatus('Игра началась. Отвечает ' + game.players[0] + '.');
+    setGameStatus('Игра началась. ' + game.players[0] + ' выбирает: правда или действие.');
   }
 
-  function drawNextCard() {
+  function showChoice(options) {
     if (!game || !game.active) return;
     clearTimer();
+    clearPending();
 
-    if (!game.deck.length) {
-      game.deck = buildDeck(game.pack, game.level, game.category);
-      if (!game.deck.length) {
-        showToast('Для этого уровня пока нет карточек.');
-        stopGame('finished');
-        return;
-      }
-      if (game.deck.length > 1 && game.deck[game.deck.length - 1].id === game.lastId) {
-        var first = game.deck[0];
-        game.deck[0] = game.deck[game.deck.length - 1];
-        game.deck[game.deck.length - 1] = first;
-      }
+    var timer = $('#timer');
+    if (timer) timer.hidden = true;
+    var choice = $('#choice-stage');
+    var cardStage = $('#card-stage');
+    var hint = $('#swipe-hint');
+    var actions = $('#game-actions');
+
+    game.choosing = true;
+    game.current = null;
+    game.locked = false;
+
+    if (choice) choice.hidden = false;
+    if (cardStage) cardStage.hidden = true;
+    if (hint) hint.hidden = true;
+    if (actions) actions.hidden = true;
+
+    var player = game.players[game.playerIndex];
+    var round = game.completed + game.skipped + 1;
+    var kicker = $('#choice-kicker');
+    if (kicker) kicker.textContent = 'Раунд ' + round + ' · Отвечает ' + player;
+
+    var types = availableTypes();
+    var hasTruth = types.indexOf('truth') !== -1;
+    var hasDare = types.indexOf('dare') !== -1;
+    var blockTruth = hasTruth && hasDare && game.lastType === 'truth';
+
+    var truthBtn = $('#choice-truth');
+    var dareBtn = $('#choice-dare');
+    var note = $('#choice-note');
+
+    if (truthBtn) {
+      truthBtn.disabled = !hasTruth || blockTruth;
+      truthBtn.classList.toggle('is-blocked', blockTruth);
+    }
+    if (dareBtn) dareBtn.disabled = !hasDare;
+
+    var truthMeta = $('#choice-truth-meta');
+    if (truthMeta) {
+      truthMeta.textContent = !hasTruth
+        ? 'Категория «Действие»'
+        : blockTruth
+          ? 'Недоступно: была правда'
+          : game.decks.truth.length + ' ' + plural(game.decks.truth.length, ['вопрос', 'вопроса', 'вопросов']);
+    }
+    var dareMeta = $('#choice-dare-meta');
+    if (dareMeta) {
+      dareMeta.textContent = !hasDare
+        ? 'Категория «Правда»'
+        : game.decks.dare.length + ' ' + plural(game.decks.dare.length, ['задание', 'задания', 'заданий']);
     }
 
-    var card = game.deck.pop();
+    var noteText = '';
+    if (!hasTruth) {
+      noteText = 'Выбрана категория «Действие» — в этом вечере только задания.';
+    } else if (!hasDare) {
+      noteText = 'Выбрана категория «Правда» — в этом вечере только вопросы.';
+    } else if (blockTruth) {
+      noteText = 'Две правды подряд нельзя: ' + player + ', сейчас — действие.';
+    }
+    if (note) {
+      note.textContent = noteText;
+      note.hidden = !noteText;
+    }
+
+    updateHUD();
+    setGameStatus('Выбор: правда или действие. Отвечает ' + player + '.');
+
+    if (options && options.focus) {
+      window.requestAnimationFrame(function () {
+        var target = !hasTruth || blockTruth ? dareBtn : truthBtn;
+        if (target && !target.disabled) target.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function chooseType(type) {
+    if (!game || !game.active || !game.choosing) return;
+
+    var types = availableTypes();
+    if (types.indexOf(type) === -1) {
+      showToast('В выбранной категории нет карточек этого типа.');
+      return;
+    }
+    if (type === 'truth' && types.indexOf('dare') !== -1 && game.lastType === 'truth') {
+      showToast('Две правды подряд нельзя — выберите действие.');
+      return;
+    }
+
+    var card = takeCard(type);
+    if (!card) {
+      showToast('Для этого типа пока нет карточек.');
+      return;
+    }
+
+    game.choosing = false;
     game.current = card;
     game.lastId = card.id;
+    game.lastType = type;
     game.locked = false;
+
+    var choice = $('#choice-stage');
+    var cardStage = $('#card-stage');
+    var hint = $('#swipe-hint');
+    var actions = $('#game-actions');
+    if (choice) choice.hidden = true;
+    if (cardStage) cardStage.hidden = false;
+    if (hint) hint.hidden = false;
+    if (actions) actions.hidden = false;
+
     renderCard(card);
     startTimer();
     updateHUD();
+    setGameStatus('Карточка «' + typeLabel(type) + '». Отвечает ' + game.players[game.playerIndex] + '.');
   }
 
   function renderCard(card) {
@@ -1005,11 +1135,11 @@
       if (cardEl) cardEl.classList.remove('is-leaving-left', 'is-leaving-right');
       game.playerIndex = (game.playerIndex + 1) % game.players.length;
       game.locked = false;
-      drawNextCard();
+      showChoice({ focus: true });
       if (isDone) {
-        setGameStatus('Записано. Дальше — ' + game.players[game.playerIndex] + '.');
+        setGameStatus('Записано. Дальше — ' + game.players[game.playerIndex] + ' выбирает тип карточки.');
       } else {
-        setGameStatus('Пропуск без штрафа. Дальше — ' + game.players[game.playerIndex] + '.');
+        setGameStatus('Пропуск без штрафа. Дальше — ' + game.players[game.playerIndex] + ' выбирает тип карточки.');
       }
     }, delay);
   }
@@ -1022,6 +1152,7 @@
     clearPending();
     playSound('swap');
 
+    var type = game.current.type;
     var cardEl = $('#game-card');
     if (cardEl) {
       resetDrag();
@@ -1036,8 +1167,18 @@
       if (!game || game.id !== sessionId || !game.active) return;
       if (cardEl) cardEl.classList.remove('is-swapping');
       game.locked = false;
-      drawNextCard();
-      setGameStatus('Другая карточка. Без штрафа.');
+      var next = takeCard(type);
+      if (!next) {
+        showToast('Других карточек этого типа нет.');
+        startTimer();
+        return;
+      }
+      game.current = next;
+      game.lastId = next.id;
+      game.lastType = type;
+      renderCard(next);
+      startTimer();
+      setGameStatus('Другая карточка «' + typeLabel(type) + '». Без штрафа.');
     }, delay);
   }
 
@@ -1669,6 +1810,11 @@
     if (skip) skip.addEventListener('click', function () { resolveCard('skip'); });
     if (swap) swap.addEventListener('click', swapCard);
 
+    var choiceTruth = $('#choice-truth');
+    var choiceDare = $('#choice-dare');
+    if (choiceTruth) choiceTruth.addEventListener('click', function () { chooseType('truth'); });
+    if (choiceDare) choiceDare.addEventListener('click', function () { chooseType('dare'); });
+
     var gameStop = $('#game-stop');
     if (gameStop) {
       gameStop.addEventListener('click', function () { stopGame('stopped'); });
@@ -1788,6 +1934,18 @@
       if (document.querySelector('dialog[open]')) return;
       var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (game.choosing) {
+        if (event.key === '1' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          chooseType('truth');
+        } else if (event.key === '2' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          chooseType('dare');
+        }
+        return;
+      }
+
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         resolveCard('done');

@@ -227,23 +227,55 @@ async function main() {
 
   check('Игра обычной версии запустилась', await evaluate("document.querySelector('#screen-game').hidden === false"));
   check('В игре указан уровень обычной версии', await evaluate("document.querySelector('#game-level').textContent.trim() === 'Средний'"), await evaluate("document.querySelector('#game-level').textContent"));
+  check('Перед карточкой — выбор правда или действие', await evaluate("document.querySelector('#choice-stage').hidden === false && document.querySelector('#card-stage').hidden === true && document.querySelector('#game-actions').hidden === true"));
+  check('В выборе две доступные кнопки', await evaluate("document.querySelector('#choice-truth').disabled === false && document.querySelector('#choice-dare').disabled === false"));
 
   const seen = new Set();
   const outside = [];
+  const drawnTypes = [];
+  let truthBlockedAfterTruth = null;
+  let truthOpenAfterDare = null;
+
   for (let i = 0; i < 14; i += 1) {
+    const choice = await evaluate(`(function () {
+      return {
+        choosing: document.querySelector('#choice-stage').hidden === false,
+        truthDisabled: document.querySelector('#choice-truth').disabled,
+        dareDisabled: document.querySelector('#choice-dare').disabled,
+        note: document.querySelector('#choice-note').hidden ? '' : document.querySelector('#choice-note').textContent.trim()
+      };
+    })()`);
+    check('Раунд ' + (i + 1) + ': показан выбор типа карточки', choice.choosing === true && choice.dareDisabled === false);
+
+    const lastType = drawnTypes[drawnTypes.length - 1] || null;
+    if (lastType === 'truth') truthBlockedAfterTruth = choice.truthDisabled;
+    if (lastType === 'dare') truthOpenAfterDare = choice.truthDisabled === false;
+
+    const want = choice.truthDisabled ? 'dare' : (i % 2 === 0 ? 'truth' : 'dare');
+    await evaluate("document.querySelector('#choice-" + want + "').click(); true");
+    await sleep(240);
+
     const state = await evaluate(`(function () {
       var card = document.querySelector('#card-text').textContent.trim();
-      var classic = window.TOD_CLASSIC.CARDS.some(function (item) { return item.text === card; });
-      var adult = window.TOD_CONTENT.CARDS.some(function (item) { return item.text === card; });
-      return { card: card, classic: classic, adult: adult };
+      return {
+        text: card,
+        type: document.querySelector('#card-type').dataset.type,
+        classic: window.TOD_CLASSIC.CARDS.some(function (item) { return item.text === card; }),
+        adult: window.TOD_CONTENT.CARDS.some(function (item) { return item.text === card; })
+      };
     })()`);
-    seen.add(state.card);
-    if (!state.classic || state.adult) outside.push(state.card);
+    check('Раунд ' + (i + 1) + ': карточка соответствует выбору', state.type === want, want + ' → ' + state.type);
+    drawnTypes.push(state.type);
+    seen.add(state.text);
+    if (!state.classic || state.adult) outside.push(state.text);
     await evaluate("document.querySelector('#btn-done').click(); true");
-    await sleep(160);
+    await sleep(220);
   }
   check('Все вытянутые карточки — из обычной версии', outside.length === 0, outside.join(' | '));
   check('Карточки не повторяются подряд', seen.size >= 12, 'уникальных: ' + seen.size);
+  check('После правды выбор правды заблокирован', truthBlockedAfterTruth === true, String(truthBlockedAfterTruth));
+  check('После действия правда снова доступна', truthOpenAfterDare === true, String(truthOpenAfterDare));
+  check('Ни одной пары правд подряд', drawnTypes.every(function (type, index) { return index === 0 || !(type === 'truth' && drawnTypes[index - 1] === 'truth'); }), drawnTypes.join(','));
 
   await evaluate("document.querySelector('#game-stop').click(); true");
   await sleep(450);
@@ -268,6 +300,8 @@ async function main() {
 
   await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await evaluate("document.querySelector('#choice-truth').click(); true");
+  await sleep(300);
   const adultCard = await evaluate(`(function () {
     var card = document.querySelector('#card-text').textContent.trim();
     return {
@@ -320,6 +354,15 @@ async function main() {
   await sleep(300);
   const overflowSetup320 = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check('Нет горизонтального overflow на 320px (настройка)', overflowSetup320 === 0, String(overflowSetup320));
+
+  await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
+  await sleep(420);
+  const overflowChoice320 = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check('Нет горизонтального overflow на 320px (выбор карточки)', overflowChoice320 === 0, String(overflowChoice320));
+  await evaluate("document.querySelector('#choice-dare').click(); true");
+  await sleep(280);
+  const overflowGame320 = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check('Нет горизонтального overflow на 320px (карточка)', overflowGame320 === 0, String(overflowGame320));
 
   /* ---------- Вход в 18+ через гейт ---------- */
   await setViewport(320, 640, true);

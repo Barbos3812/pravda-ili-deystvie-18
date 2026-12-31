@@ -184,8 +184,8 @@
             </li>
             <li class="step">
               <span class="step-num">03</span>
-              <h3>Отвечайте или пропускайте</h3>
-              <p>Карточка — предложение, а не приказ. «Пропустить» работает всегда и не влияет на статистику побед.</p>
+              <h3>Выбирайте: правда или действие</h3>
+              <p>Перед каждой карточкой отвечающий сам решает, что берёт. Карточка — предложение, а не приказ: «Пропустить» работает всегда.</p>
             </li>
           </ol>
         </section>
@@ -262,7 +262,8 @@
               </fieldset>
 
               <fieldset class="field">
-                <legend>Что вытягиваем?</legend>
+                <legend>Какие карточки в игре?</legend>
+                <p class="field-help">Микс оставляет выбор правды или действия за игроком. Одна категория оставляет только выбранный тип.</p>
                 <div class="segmented segmented--three" id="category-options">
                   <label>
                     <input type="radio" name="category" value="truth">
@@ -370,7 +371,28 @@
             </div>
           </div>
 
-          <div class="card-stage">
+          <div class="choice-stage" id="choice-stage" aria-labelledby="choice-title">
+            <p class="choice-kicker" id="choice-kicker">Раунд 1 · Отвечает Аня</p>
+            <h2 class="choice-title" id="choice-title">Правда или <em>действие</em>?</h2>
+            <div class="choice-actions">
+              <button class="choice-card choice-card--truth" id="choice-truth" type="button">
+                <span class="choice-card__badge" aria-hidden="true">П</span>
+                <span class="choice-card__name">Правда</span>
+                <span class="choice-card__hint">Честный ответ на вопрос</span>
+                <span class="choice-card__meta" id="choice-truth-meta">25 вопросов в колоде</span>
+              </button>
+              <button class="choice-card choice-card--dare" id="choice-dare" type="button">
+                <span class="choice-card__badge" aria-hidden="true">Д</span>
+                <span class="choice-card__name">Действие</span>
+                <span class="choice-card__hint">Небольшое задание для компании</span>
+                <span class="choice-card__meta" id="choice-dare-meta">25 заданий в колоде</span>
+              </button>
+            </div>
+            <p class="choice-note" id="choice-note" hidden></p>
+            <p class="choice-rule">Правило вечера: не больше одной правды подряд.</p>
+          </div>
+
+          <div class="card-stage" id="card-stage" hidden>
             <div class="card-glow" aria-hidden="true"></div>
             <article class="game-card" id="game-card" aria-label="Карточка задания">
               <div class="game-card__inner" id="game-card-inner">
@@ -389,10 +411,10 @@
             </article>
           </div>
 
-          <p class="swipe-hint">Свайп влево — пропустить, вправо — выполнено</p>
+          <p class="swipe-hint" id="swipe-hint" hidden>Свайп влево — пропустить, вправо — выполнено</p>
           <p class="sr-only" id="game-status" aria-live="polite"></p>
 
-          <div class="game-actions">
+          <div class="game-actions" id="game-actions" hidden>
             <button class="btn btn-ghost" id="btn-skip" type="button">Пропустить</button>
             <button class="btn btn-quiet" id="btn-swap" type="button">Другая карточка</button>
             <button class="btn btn-primary" id="btn-done" type="button">Выполнено</button>

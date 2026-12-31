@@ -178,6 +178,11 @@ async function main() {
     console.log('screenshot:', path.relative(process.cwd(), file));
   }
 
+  async function choose(type) {
+    await evaluate("var button = document.querySelector('#choice-" + type + "'); if (button && !button.disabled) button.click(); true");
+    await sleep(260);
+  }
+
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Browser.setDownloadBehavior', {
@@ -223,21 +228,25 @@ async function main() {
 
   await evaluate("document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await capture('desktop-game-choice', false);
+
+  await choose('dare');
 
   for (let i = 0; i < 8; i += 1) {
     const current = await evaluate("({type: document.querySelector('#card-type').textContent, text: document.querySelector('#card-text').textContent})");
     if (current.type === 'Действие' && current.text.length < 72) break;
     await evaluate("document.querySelector('#btn-swap').click(); true");
-    await sleep(120);
+    await sleep(180);
   }
 
   await capture('desktop-game', false);
 
   for (const action of ['done', 'skip', 'swap', 'done', 'done']) {
+    await choose('dare');
     if (action === 'done') await evaluate("document.querySelector('#btn-done').click(); true");
     else if (action === 'skip') await evaluate("document.querySelector('#btn-skip').click(); true");
     else await evaluate("document.querySelector('#btn-swap').click(); true");
-    await sleep(140);
+    await sleep(180);
   }
   await evaluate("document.querySelector('#game-stop').click(); true");
   await sleep(400);
@@ -299,12 +308,14 @@ async function main() {
 
   await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await choose('truth');
   await capture('desktop-classic-game', false);
 
   for (const action of ['done', 'skip', 'done']) {
+    await choose('dare');
     if (action === 'done') await evaluate("document.querySelector('#btn-done').click(); true");
     else await evaluate("document.querySelector('#btn-skip').click(); true");
-    await sleep(140);
+    await sleep(180);
   }
   await evaluate("document.querySelector('#game-stop').click(); true");
   await sleep(420);
@@ -347,12 +358,15 @@ async function main() {
 
   await evaluate("document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await capture('mobile-game-choice', false);
+  await choose('dare');
   await capture('mobile-game', false);
 
   for (const action of ['done', 'skip', 'done']) {
+    await choose('dare');
     if (action === 'done') await evaluate("document.querySelector('#btn-done').click(); true");
     else await evaluate("document.querySelector('#btn-skip').click(); true");
-    await sleep(140);
+    await sleep(180);
   }
   await evaluate("document.querySelector('#game-stop').click(); true");
   await sleep(400);
@@ -378,6 +392,7 @@ async function main() {
   await sleep(300);
   await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await choose('truth');
   await capture('mobile-classic-game', false);
 
   /* ---------- Narrow 320px (18+) ---------- */
@@ -398,9 +413,11 @@ async function main() {
   await sleep(250);
   await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  const overflowChoice = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  await choose('dare');
   const overflowGame = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   await capture('mobile-320-game', false);
-  console.log('Горизонтальный overflow на 320px (должно быть 0):', overflowHome, overflowGame);
+  console.log('Горизонтальный overflow на 320px (должно быть 0):', overflowHome, overflowChoice, overflowGame);
 
   /* ---------- Narrow 320px (обычная) ---------- */
   await evaluate("document.querySelector('#mode-toggle').click(); true");
