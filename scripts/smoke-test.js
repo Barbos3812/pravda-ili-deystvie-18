@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const PORT = 9334;
-const BASE = 'http://localhost:5173';
+const BASE = process.env.TOD_BASE || 'http://localhost:5173';
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tod-smoke-'));
 
 const chromeCandidates = [
