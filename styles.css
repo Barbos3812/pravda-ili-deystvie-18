@@ -404,6 +404,7 @@ ol {
   display: grid;
   place-items: center;
   padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
   overflow-y: auto;
   background:
     radial-gradient(900px 640px at 50% -10%, rgba(122, 31, 61, 0.5), transparent 66%),
@@ -429,7 +430,7 @@ html.age-ok .age-gate {
 .age-gate__inner {
   position: relative;
   isolation: isolate;
-  width: min(760px, 100%);
+  width: min(960px, 100%);
   padding-block: 28px;
   text-align: center;
 }
@@ -449,16 +450,16 @@ html.age-ok .age-gate {
 
 .age-gate__number {
   position: absolute;
-  top: 48%;
+  top: 46%;
   left: 50%;
   z-index: 0;
   color: transparent;
   font-family: var(--font-display);
-  font-size: clamp(190px, 34vw, 430px);
+  font-size: clamp(170px, 28vw, 360px);
   line-height: 0.7;
-  letter-spacing: -0.08em;
-  transform: translate(-52%, -50%);
-  opacity: 0.42;
+  letter-spacing: -0.06em;
+  transform: translate(-50%, -50%);
+  opacity: 0.36;
   -webkit-text-stroke: 1px var(--line-strong);
   user-select: none;
   pointer-events: none;
@@ -469,11 +470,21 @@ html.age-ok .age-gate {
   vertical-align: super;
 }
 
+.age-gate__number--adult {
+  font-size: clamp(190px, 32vw, 420px);
+  letter-spacing: -0.08em;
+  opacity: 0.42;
+}
+
 .age-gate__content {
   position: relative;
   z-index: 1;
-  max-width: 590px;
-  margin: clamp(26px, 5vh, 54px) auto 0;
+  max-width: 840px;
+  margin: clamp(24px, 4vh, 44px) auto 0;
+}
+
+.age-gate__content--confirm {
+  max-width: 600px;
 }
 
 .age-gate__content .eyebrow {
@@ -483,7 +494,7 @@ html.age-ok .age-gate {
 .age-gate h1 {
   margin: 16px 0 18px;
   font-family: var(--font-display);
-  font-size: clamp(40px, 7.2vw, 76px);
+  font-size: clamp(40px, 6.2vw, 68px);
   font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.04em;
@@ -495,27 +506,173 @@ html.age-ok .age-gate {
 }
 
 .age-gate__lead {
-  max-width: 510px;
+  max-width: 620px;
   margin-inline: auto;
   color: var(--ink-soft);
   font-size: clamp(15px, 1.7vw, 17px);
 }
 
-.age-gate__actions {
+.version-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+  text-align: left;
+}
+
+.version-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 248px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(420px 280px at 100% 0%, rgba(232, 176, 75, 0.08), transparent 72%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.045), transparent 58%),
+    var(--bg-elevated);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.version-card--adult {
+  border-color: rgba(161, 42, 81, 0.52);
+  background:
+    radial-gradient(460px 320px at 100% 0%, rgba(122, 31, 61, 0.6), transparent 72%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.05), transparent 58%),
+    var(--bg-elevated);
+}
+
+.version-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.version-card--adult:hover {
+  border-color: rgba(232, 176, 75, 0.42);
+}
+
+.version-card:active {
+  transform: translateY(-1px);
+}
+
+.version-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.version-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.version-card__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 50px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 15px;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.version-card--adult .version-card__badge {
+  border-color: rgba(232, 176, 75, 0.5);
+  background: rgba(74, 16, 36, 0.45);
+}
+
+.version-card__tag {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.version-card__name {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.version-card__desc {
+  display: block;
+  max-width: 330px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.version-card__meta {
+  display: block;
+  margin-top: auto;
+  padding-top: 22px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.version-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.version-card__cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms ease;
+}
+
+.version-card:hover .version-card__cta svg {
+  transform: translateX(3px);
+}
+
+.age-gate__confirm-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: 28px;
 }
 
-.age-gate__actions .btn {
-  min-width: 240px;
+.age-gate__confirm-actions .btn {
+  min-width: 280px;
+}
+
+.age-gate__confirm-actions .link-btn {
+  margin-top: 2px;
 }
 
 .age-gate__fine {
-  max-width: 450px;
-  margin: 22px auto 0;
+  max-width: 480px;
+  margin: 24px auto 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -531,60 +688,60 @@ html.age-ok .age-gate {
   text-transform: uppercase;
 }
 
-.neutral {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 24px;
-  background:
-    radial-gradient(700px 500px at 50% 20%, rgba(122, 31, 61, 0.25), transparent 68%),
-    var(--bg);
-}
+@media (max-width: 640px) {
+  .age-gate {
+    place-items: start center;
+  }
 
-.neutral__inner {
-  max-width: 520px;
-  text-align: center;
-}
+  .age-gate__inner {
+    padding-block: 18px;
+  }
 
-.neutral .brand-mark {
-  margin: 0 auto 22px;
-}
+  .age-gate__content {
+    margin-top: 18px;
+  }
 
-.neutral .eyebrow {
-  justify-content: center;
-}
+  .age-gate h1 {
+    font-size: clamp(38px, 11vw, 56px);
+  }
 
-.neutral h1 {
-  margin: 14px 0 16px;
-  font-family: var(--font-display);
-  font-size: clamp(38px, 7vw, 64px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
+  .version-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
 
-.neutral p:not(.eyebrow) {
-  color: var(--ink-soft);
-}
+  .version-card {
+    min-height: 0;
+    padding: 20px;
+  }
 
-.neutral .link-btn {
-  margin-top: 26px;
-}
+  .version-card__top {
+    margin-bottom: 16px;
+  }
 
-.neutral__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: 28px;
-}
+  .version-card__desc {
+    max-width: none;
+  }
 
-.neutral__actions .btn {
-  min-width: 250px;
-}
+  .version-card__meta {
+    padding-top: 18px;
+  }
 
-.neutral__actions .link-btn {
-  margin-top: 4px;
+  .age-gate__number {
+    top: 34%;
+    font-size: clamp(150px, 48vw, 240px);
+  }
+
+  .age-gate__number--adult {
+    top: 30%;
+    font-size: clamp(170px, 54vw, 280px);
+  }
+
+  .age-gate__confirm-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .age-tag[hidden] {

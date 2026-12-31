@@ -46,8 +46,7 @@ npm test         # дымовой тест в headless Chrome
 
 | Экран | Что внутри |
 | --- | --- |
-| Возрастной гейт | Версия 18+ (с подтверждением возраста) или обычная версия без 18+ |
-| Нейтральная страница | Спокойный текст без игры; можно перейти в обычную версию или вернуться к гейту |
+| Стартовый экран | Ровно два варианта: «Обычная» и «18+». У 18+ — отдельное подтверждение возраста |
 | Главная | Хиро, переключатель версии, правила в три шага, четыре уровня, блок согласия |
 | Настройка | Переключатель версии, 2–10 игроков, имена, уровень, категории, таймер, звук, стоп-слово, согласие |
 | Игра | Карточка, раунд, отвечающий, таймер, «Пропустить / Другая карточка / Выполнено» |
@@ -146,7 +145,7 @@ npm test         # дымовой тест в headless Chrome
 - Данные не покидают браузер: возраст, версия, настройки, имена и история лежат
   в `localStorage` (`tod.age`, `tod.settings.v1`, `tod.history.v1`).
 - Нет аналитики, трекеров, внешних шрифтов, CDN и запросов к серверу.
-- «Удалить данные» стирает всё и возвращает возрастной гейт.
+- «Удалить данные» стирает всё и возвращает экран выбора версии.
 
 ---
 
@@ -187,12 +186,12 @@ npm test         # дымовой тест в headless Chrome
 
 `screenshots/`:
 
-- `desktop-age-gate.png`, `desktop-neutral.png`
+- `desktop-age-gate.png`, `desktop-age-confirm.png`
 - `desktop-home.png`, `desktop-setup.png`, `desktop-game.png`,
   `desktop-summary.png`, `desktop-safety.png`
 - `desktop-classic-home.png`, `desktop-classic-setup.png`,
   `desktop-classic-game.png`, `desktop-classic-summary.png`
-- `mobile-age-gate.png`, `mobile-neutral.png`
+- `mobile-age-gate.png`, `mobile-age-confirm.png`
 - `mobile-home.png`, `mobile-setup.png`, `mobile-game.png`,
   `mobile-summary.png`, `mobile-safety.png`
 - `mobile-classic-home.png`, `mobile-classic-game.png`

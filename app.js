@@ -191,7 +191,6 @@
   var appInitialized = false;
 
   var ageGate = $('#age-gate');
-  var neutral = $('#neutral');
   var app = $('#app');
   var modal = $('#modal');
   var safetyDialog = $('#safety-dialog');
@@ -209,31 +208,73 @@
   function enterApp(shouldFocus) {
     document.documentElement.classList.add('age-ok');
     if (ageGate) ageGate.hidden = true;
-    if (neutral) neutral.hidden = true;
     if (app) app.hidden = false;
     initApp();
     applyModeUI();
     showScreen('home', { focus: shouldFocus });
   }
 
-  function showNeutral() {
-    if (ageGate) ageGate.hidden = true;
-    if (neutral) neutral.hidden = false;
+  function showGateChoice(shouldFocus) {
+    var choice = $('#age-choice');
+    var confirm = $('#age-confirm');
+    if (choice) choice.hidden = false;
+    if (confirm) confirm.hidden = true;
+    if (ageGate) {
+      ageGate.hidden = false;
+      ageGate.setAttribute('aria-labelledby', 'age-title');
+    }
     if (app) app.hidden = true;
-    document.documentElement.classList.remove('age-ok');
-    var heading = $('#neutral-title');
-    if (heading) heading.focus({ preventScroll: true });
+    if (shouldFocus) {
+      var button = $('#age-classic');
+      if (button) button.focus({ preventScroll: true });
+    }
+  }
+
+  function showGateAdult(shouldFocus) {
+    var choice = $('#age-choice');
+    var confirm = $('#age-confirm');
+    if (choice) choice.hidden = true;
+    if (confirm) confirm.hidden = false;
+    if (ageGate) {
+      ageGate.hidden = false;
+      ageGate.setAttribute('aria-labelledby', 'age-confirm-title');
+    }
+    if (app) app.hidden = true;
+    if (shouldFocus) {
+      var button = $('#age-confirm-yes');
+      if (button) button.focus({ preventScroll: true });
+    }
+  }
+
+  function enterClassic() {
+    settings.mode = 'classic';
+    saveJSON(STORAGE.settings, settings);
+    enterApp(true);
   }
 
   function bindAgeEvents() {
-    var yes = $('#age-yes');
-    var no = $('#age-no');
+    var adult = $('#age-yes');
     var classic = $('#age-classic');
-    var neutralClassic = $('#neutral-classic');
-    var back = $('#neutral-back');
+    var confirmYes = $('#age-confirm-yes');
+    var confirmClassic = $('#age-confirm-classic');
+    var confirmBack = $('#age-confirm-back');
 
-    if (yes) {
-      yes.addEventListener('click', function () {
+    if (adult) {
+      adult.addEventListener('click', function () {
+        showGateAdult(true);
+      });
+    }
+
+    if (classic) {
+      classic.addEventListener('click', enterClassic);
+    }
+
+    if (confirmClassic) {
+      confirmClassic.addEventListener('click', enterClassic);
+    }
+
+    if (confirmYes) {
+      confirmYes.addEventListener('click', function () {
         setAgeChoice('adult');
         settings.mode = 'adult';
         saveJSON(STORAGE.settings, settings);
@@ -241,38 +282,9 @@
       });
     }
 
-    if (classic) {
-      classic.addEventListener('click', function () {
-        settings.mode = 'classic';
-        saveJSON(STORAGE.settings, settings);
-        enterApp(true);
-      });
-    }
-
-    if (neutralClassic) {
-      neutralClassic.addEventListener('click', function () {
-        settings.mode = 'classic';
-        saveJSON(STORAGE.settings, settings);
-        enterApp(true);
-      });
-    }
-
-    if (no) {
-      no.addEventListener('click', function () {
-        setAgeChoice('minor');
-        showNeutral();
-      });
-    }
-
-    if (back) {
-      back.addEventListener('click', function () {
-        safeRemove(STORAGE.age);
-        if (neutral) neutral.hidden = true;
-        if (app) app.hidden = true;
-        if (ageGate) ageGate.hidden = false;
-        document.documentElement.classList.remove('age-ok');
-        var yesButton = $('#age-yes');
-        if (yesButton) yesButton.focus();
+    if (confirmBack) {
+      confirmBack.addEventListener('click', function () {
+        showGateChoice(true);
       });
     }
   }
@@ -283,14 +295,12 @@
       enterApp(false);
     } else if (choice === 'adult') {
       enterApp(false);
-    } else if (choice === 'minor') {
-      showNeutral();
     } else {
-      if (ageGate) ageGate.hidden = false;
-      if (app) app.hidden = true;
-      if (neutral) neutral.hidden = true;
-      var yesButton = $('#age-yes');
-      if (yesButton) window.requestAnimationFrame(function () { yesButton.focus(); });
+      showGateChoice(false);
+      window.requestAnimationFrame(function () {
+        var button = $('#age-classic');
+        if (button) button.focus();
+      });
     }
   }
 

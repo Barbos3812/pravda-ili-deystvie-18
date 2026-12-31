@@ -176,7 +176,19 @@ async function main() {
   await sleep(500);
 
   check('Гейт возраста виден на чистом старте', await evaluate("!document.querySelector('.age-gate').hidden"));
-  check('На гейте есть вход в обычную версию', await evaluate("!!document.querySelector('#age-classic')"));
+  const versionCards = await evaluate("Array.from(document.querySelectorAll('#age-choice .version-card')).map(function (node) { return { name: node.querySelector('.version-card__name').textContent.trim(), cta: node.querySelector('.version-card__cta').textContent.trim() }; })");
+  check('На старте ровно два варианта', versionCards.length === 2 && versionCards[0].name === 'Обычная' && versionCards[1].name === '18+', JSON.stringify(versionCards));
+  check('У обычной версии понятная кнопка', versionCards[0] && versionCards[0].cta === 'Играть', versionCards[0] && versionCards[0].cta);
+  check('У версии 18+ подтверждение возраста', versionCards[1] && versionCards[1].cta === 'Мне есть 18', versionCards[1] && versionCards[1].cta);
+
+  await evaluate("document.querySelector('#age-yes').click(); true");
+  await sleep(220);
+  check('Выбор 18+ открывает подтверждение', await evaluate("document.querySelector('#age-confirm').hidden === false && document.querySelector('#age-choice').hidden === true"));
+  check('В подтверждении есть кнопка «Мне есть 18»', await evaluate("document.querySelector('#age-confirm-yes').textContent.trim() === 'Да, мне есть 18'"));
+
+  await evaluate("document.querySelector('#age-confirm-back').click(); true");
+  await sleep(180);
+  check('Можно вернуться к двум вариантам', await evaluate("document.querySelector('#age-choice').hidden === false && document.querySelector('#age-confirm').hidden === true"));
 
   /* ---------- Обычная версия ---------- */
   await evaluate("document.querySelector('#age-classic').click(); true");
@@ -308,6 +320,24 @@ async function main() {
   await sleep(300);
   const overflowSetup320 = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check('Нет горизонтального overflow на 320px (настройка)', overflowSetup320 === 0, String(overflowSetup320));
+
+  /* ---------- Вход в 18+ через гейт ---------- */
+  await setViewport(320, 640, true);
+  await navigate(BASE);
+  await evaluate("localStorage.clear(); location.reload(); true");
+  await sleep(500);
+  const overflowGate320 = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check('Нет горизонтального overflow на гейте 320px', overflowGate320 === 0, String(overflowGate320));
+
+  await setViewport(1440, 900, false);
+  await sleep(220);
+  const overflowGate = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check('Нет горизонтального overflow на гейте', overflowGate === 0, String(overflowGate));
+  await evaluate("document.querySelector('#age-yes').click(); true");
+  await sleep(200);
+  await evaluate("document.querySelector('#age-confirm-yes').click(); true");
+  await sleep(450);
+  check('Подтверждение на гейте открывает 18+', await evaluate("document.body.dataset.mode === 'adult' && localStorage.getItem('tod.age') === 'adult' && document.querySelector('#app').hidden === false"));
 
   /* ---------- Запуск из файла ---------- */
   await setViewport(1440, 900, false);

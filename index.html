@@ -33,34 +33,60 @@
         <span class="brand-mark" aria-hidden="true">П/Д</span>
         <span>Правда или действие</span>
       </div>
-      <div class="age-gate__content">
-        <div class="age-gate__number" aria-hidden="true">18<span>+</span></div>
-        <p class="eyebrow">Две версии игры</p>
-        <h1 id="age-title" tabindex="-1">Сначала — <em>честно</em></h1>
-        <p class="age-gate__lead">Версия 18+ — флирт, намёки и взрослые темы, только для совершеннолетних. Обычная версия — смешные истории и импровизации без взрослых тем, для любой компании.</p>
-        <div class="age-gate__actions">
-          <button class="btn btn-primary" id="age-yes" type="button">Мне есть 18</button>
-          <button class="btn btn-ghost" id="age-classic" type="button">Обычная версия · без 18+</button>
-          <button class="link-btn" id="age-no" type="button">Мне нет 18</button>
+      <div class="age-gate__content" id="age-choice">
+        <div class="age-gate__number" aria-hidden="true">П/Д</div>
+        <p class="eyebrow">Две версии</p>
+        <h1 id="age-title" tabindex="-1">Выберите<br><em>версию</em></h1>
+        <p class="age-gate__lead">Обычная — смешные истории и импровизации для любой компании. 18+ — флирт, намёки и взрослые темы только для совершеннолетних.</p>
+
+        <div class="version-grid">
+          <button class="version-card" id="age-classic" type="button">
+            <span class="version-card__top">
+              <span class="version-card__badge" aria-hidden="true">П/Д</span>
+              <span class="version-card__tag">Для любой компании</span>
+            </span>
+            <span class="version-card__name">Обычная</span>
+            <span class="version-card__desc">Смешные истории, импровизации и вопросы без взрослых тем.</span>
+            <span class="version-card__meta">200 карточек · 4 уровня</span>
+            <span class="version-card__cta">
+              Играть
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </button>
+
+          <button class="version-card version-card--adult" id="age-yes" type="button">
+            <span class="version-card__top">
+              <span class="version-card__badge" aria-hidden="true">18+</span>
+              <span class="version-card__tag">Только для взрослых</span>
+            </span>
+            <span class="version-card__name">18+</span>
+            <span class="version-card__desc">Флирт, намёки и откровенные вопросы. Только для совершеннолетних.</span>
+            <span class="version-card__meta">200 карточек · 4 уровня</span>
+            <span class="version-card__cta">
+              Мне есть 18
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </button>
         </div>
-        <p class="age-gate__fine">Выбирая версию 18+, вы подтверждаете, что вам есть 18. Игра добровольная: любой раунд можно пропустить, а возраст хранится только в вашем браузере.</p>
+
+        <p class="age-gate__fine">Выбирая версию 18+, вы подтверждаете, что вам есть 18. Игра добровольная: любой раунд можно пропустить, а выбор версии хранится только в вашем браузере.</p>
+      </div>
+
+      <div class="age-gate__content age-gate__content--confirm" id="age-confirm" hidden>
+        <div class="age-gate__number age-gate__number--adult" aria-hidden="true">18<span>+</span></div>
+        <p class="eyebrow">Версия 18+</p>
+        <h1 id="age-confirm-title" tabindex="-1">Вам есть <em>18</em>?</h1>
+        <p class="age-gate__lead">Версия 18+ содержит флирт, намёки и взрослые темы. Открыть её можно только совершеннолетним.</p>
+        <div class="age-gate__confirm-actions">
+          <button class="btn btn-primary" id="age-confirm-yes" type="button">Да, мне есть 18</button>
+          <button class="btn btn-ghost" id="age-confirm-classic" type="button">Нет, обычная версия</button>
+          <button class="link-btn" id="age-confirm-back" type="button">Назад к выбору</button>
+        </div>
+        <p class="age-gate__fine">Возраст хранится только в вашем браузере. Игру можно остановить в один клик.</p>
       </div>
       <p class="age-gate__foot">Без трекеров · Без регистрации · Только текст</p>
     </div>
   </div>
-
-  <section class="neutral" id="neutral" hidden aria-labelledby="neutral-title">
-    <div class="neutral__inner">
-      <span class="brand-mark" aria-hidden="true">П/Д</span>
-      <p class="eyebrow">18+</p>
-      <h1 id="neutral-title" tabindex="-1">Этот вечер подождёт</h1>
-      <p>Версия 18+ предназначена для взрослых. Возвращайтесь к ней, когда вам исполнится 18 — или играйте в обычную версию без взрослых тем.</p>
-      <div class="neutral__actions">
-        <button class="btn btn-primary" id="neutral-classic" type="button">Играть в обычную версию</button>
-        <button class="link-btn" id="neutral-back" type="button">Я указал(а) возраст неверно</button>
-      </div>
-    </div>
-  </section>
 
   <div id="app" hidden>
     <header class="site-header" id="site-header">

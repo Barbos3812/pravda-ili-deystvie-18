@@ -192,12 +192,12 @@ async function main() {
 
   await capture('desktop-age-gate', false);
 
-  await evaluate("document.querySelector('#age-no').click(); true");
-  await sleep(200);
-  await capture('desktop-neutral', false);
+  await evaluate("document.querySelector('#age-yes').click(); true");
+  await sleep(220);
+  await capture('desktop-age-confirm', false);
 
-  await evaluate("document.querySelector('#neutral-back').click(); document.querySelector('#age-yes').click(); true");
-  await sleep(350);
+  await evaluate("document.querySelector('#age-confirm-yes').click(); true");
+  await sleep(400);
 
   await navigate(BASE);
   await capture('desktop-home', true);
@@ -366,12 +366,12 @@ async function main() {
   await sleep(450);
   await capture('mobile-age-gate', false);
 
-  await evaluate("document.querySelector('#age-no').click(); true");
+  await evaluate("document.querySelector('#age-yes').click(); true");
   await sleep(220);
-  await capture('mobile-neutral', false);
+  await capture('mobile-age-confirm', false);
 
-  await evaluate("document.querySelector('#neutral-classic').click(); true");
-  await sleep(2800);
+  await evaluate("document.querySelector('#age-confirm-classic').click(); true");
+  await sleep(500);
   await capture('mobile-classic-home', true);
 
   await evaluate("document.querySelector('.hero-actions [data-go=\"setup\"]').click(); true");
