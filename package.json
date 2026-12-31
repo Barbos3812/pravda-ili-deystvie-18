@@ -1,0 +1,14 @@
+{
+  "name": "pravda-ili-deystvie-18",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Правда или действие 18+ — браузерная игра для взрослой компании. HTML, CSS, JavaScript, без зависимостей.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "validate": "node scripts/validate-cards.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

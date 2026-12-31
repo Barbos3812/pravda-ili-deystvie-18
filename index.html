@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B0F">
+  <meta name="description" content="Правда или действие 18+ — взрослая игра для компании. 200 карточек, четыре уровня смелости, стоп-слово и пропуск без штрафа. Без регистрации и трекеров.">
+  <title>Правда или действие 18+ — игра для взрослого вечера</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0F'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23E8B04B'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='22' fill='%23E8B04B'%3E18%2B%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('tod.age') === 'adult') {
+          document.documentElement.classList.add('age-ok');
+        }
+      } catch (error) { /* приватный режим — гейт останется видимым */ }
+    })();
+  </script>
+</head>
+<body data-screen="home">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <div class="age-gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-title">
+    <div class="age-gate__glow" aria-hidden="true"></div>
+    <div class="age-gate__inner">
+      <div class="age-gate__brand">
+        <span class="brand-mark" aria-hidden="true">П/Д</span>
+        <span>Правда или действие</span>
+      </div>
+      <div class="age-gate__content">
+        <div class="age-gate__number" aria-hidden="true">18<span>+</span></div>
+        <p class="eyebrow">Только для взрослых</p>
+        <h1 id="age-title" tabindex="-1">Сначала — <em>честно</em></h1>
+        <p class="age-gate__lead">Здесь есть флирт, намёки и взрослые темы. Никаких откровенных изображений — только разговоры и задания, от которых можно отказаться.</p>
+        <div class="age-gate__actions">
+          <button class="btn btn-primary" id="age-yes" type="button">Мне есть 18</button>
+          <button class="link-btn" id="age-no" type="button">Мне нет 18</button>
+        </div>
+        <p class="age-gate__fine">Подтверждая, вы соглашаетесь играть добровольно и уважать границы друг друга. Возраст хранится только в вашем браузере.</p>
+      </div>
+      <p class="age-gate__foot">Без трекеров · Без регистрации · Только текст</p>
+    </div>
+  </div>
+
+  <section class="neutral" id="neutral" hidden aria-labelledby="neutral-title">
+    <div class="neutral__inner">
+      <span class="brand-mark" aria-hidden="true">П/Д</span>
+      <p class="eyebrow">18+</p>
+      <h1 id="neutral-title" tabindex="-1">Этот вечер подождёт</h1>
+      <p>Игра предназначена для взрослых. Возвращайтесь, когда вам исполнится 18.</p>
+      <button class="link-btn" id="neutral-back" type="button">Я указал(а) возраст неверно</button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <button class="brand" type="button" data-go="home" aria-label="Правда или действие — на главную">
+          <span class="brand-mark" aria-hidden="true">П/Д</span>
+          <span class="brand-name">Правда или действие <small>18+</small></span>
+        </button>
+        <nav class="site-nav" aria-label="Основная навигация">
+          <button class="nav-link" type="button" data-go="home">Главная</button>
+          <button class="nav-link" type="button" data-go="setup">Играть</button>
+          <button class="nav-link" type="button" data-go="safety">Безопасность</button>
+        </nav>
+        <button class="icon-btn sound-btn" id="sound-button" type="button" aria-pressed="true" aria-label="Выключить звук" title="Звук">
+          <svg class="icon icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path>
+            <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+          <svg class="icon icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path>
+            <path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="screen" id="screen-home">
+        <div class="hero container">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Игра для взрослых · 18+</p>
+            <h1 class="hero-title" tabindex="-1">Правда<br><em>или действие</em></h1>
+            <p class="hero-lead">Коктейль-бар, а не экзамен. Разговоры, комплименты и маленькие рискованные сцены — в вашей компании и только по согласию.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-go="setup">
+                Начать вечер
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <a class="btn btn-ghost" href="#modes">Выбрать уровень</a>
+            </div>
+            <ul class="hero-meta" aria-label="Кратко об игре">
+              <li>2–10 игроков</li>
+              <li>200 карточек</li>
+              <li>Без регистрации</li>
+            </ul>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-halo"></div>
+            <div class="deck" id="hero-deck">
+              <div class="deck-card deck-card--back"></div>
+              <div class="deck-card deck-card--mid">
+                <span class="mini-tag mini-tag--dare">Действие</span>
+                <p class="mini-question mini-question--small">Изобрази человека, который впервые влюбился.</p>
+                <span class="mini-foot">Мягко · 25 заданий</span>
+              </div>
+              <article class="deck-card deck-card--front">
+                <div class="mini-top">
+                  <span class="mini-tag mini-tag--truth">Правда</span>
+                  <span class="mini-level">Мягко · 01</span>
+                </div>
+                <p class="mini-question">Что для тебя идеальное свидание?</p>
+                <div class="mini-bottom">
+                  <span>Правда или действие</span>
+                  <span class="mini-badge">18+</span>
+                </div>
+              </article>
+            </div>
+            <p class="hero-caption">200 карточек · 4 уровня · 0 неловких пауз</p>
+          </div>
+        </div>
+
+        <section class="section container" id="rules" aria-labelledby="rules-title">
+          <div class="section-head">
+            <p class="eyebrow">Как это работает</p>
+            <h2 id="rules-title">Три шага до хорошего вечера</h2>
+          </div>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num">01</span>
+              <h3>Соберите своих</h3>
+              <p>От двух до десяти взрослых, которые согласны играть. Настройте имена, таймер и стоп-слово.</p>
+            </li>
+            <li class="step">
+              <span class="step-num">02</span>
+              <h3>Выберите смелость</h3>
+              <p>Четыре уровня — от лёгкого флирта до смелых признаний. Категорию можно оставить миксом.</p>
+            </li>
+            <li class="step">
+              <span class="step-num">03</span>
+              <h3>Отвечайте или пропускайте</h3>
+              <p>Карточка — предложение, а не приказ. «Пропустить» работает всегда и не влияет на статистику побед.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="section container" id="modes" aria-labelledby="modes-title">
+          <div class="section-head section-head--split">
+            <div>
+              <p class="eyebrow">Режимы</p>
+              <h2 id="modes-title">Выберите смелость</h2>
+            </div>
+            <p class="section-note">Начните мягко и двигайтесь дальше, только если все за. Уровень можно сменить перед новой игрой.</p>
+          </div>
+          <div class="mode-grid" id="mode-grid"></div>
+        </section>
+
+        <section class="container section" aria-labelledby="consent-title">
+          <div class="consent-panel">
+            <div>
+              <p class="eyebrow">Перед началом</p>
+              <h2 id="consent-title">Согласие важнее смелости.</h2>
+            </div>
+            <div class="consent-copy">
+              <p>Игра начинается, только если все за столом — взрослые и согласны. Любой может сказать стоп-слово или пропустить раунд без объяснений.</p>
+              <div class="consent-actions">
+                <button class="btn btn-wine" type="button" data-go="setup">Играть по правилам</button>
+                <button class="link-btn" type="button" data-go="safety">Правила безопасности</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-setup" hidden aria-labelledby="setup-title">
+        <div class="container page">
+          <button class="back-link" type="button" data-go="home">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16 10H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            На главную
+          </button>
+          <div class="page-head">
+            <p class="eyebrow">Настройка игры</p>
+            <h1 id="setup-title" tabindex="-1">Ваш вечер, ваши правила</h1>
+            <p>Полминуты настройки — и можно начинать. Имена и настройки останутся только в этом браузере.</p>
+          </div>
+
+          <form class="setup-grid" id="setup-form" novalidate>
+            <div class="setup-main">
+              <fieldset class="field">
+                <legend>Кто за столом?</legend>
+                <p class="field-help">От 2 до 10 человек. Имена необязательны — можно оставить «Игрок 1».</p>
+                <div class="players-bar">
+                  <span class="players-count"><strong id="players-value">4</strong> <span id="players-word">игрока</span></span>
+                  <div class="stepper" aria-label="Количество игроков">
+                    <button class="stepper-btn" id="players-minus" type="button" aria-label="Убрать игрока">−</button>
+                    <span class="sr-only" aria-live="polite" id="players-live">4 игрока</span>
+                    <button class="stepper-btn" id="players-plus" type="button" aria-label="Добавить игрока">+</button>
+                  </div>
+                </div>
+                <div class="player-names" id="player-names"></div>
+              </fieldset>
+
+              <fieldset class="field">
+                <legend>Уровень интенсивности</legend>
+                <p class="field-help">Уровень задаёт тон, а не обязательства. Всё можно пропустить.</p>
+                <div class="level-options" id="level-options"></div>
+              </fieldset>
+
+              <fieldset class="field">
+                <legend>Что вытягиваем?</legend>
+                <div class="segmented segmented--three" id="category-options">
+                  <label>
+                    <input type="radio" name="category" value="truth">
+                    <span>Правда</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="category" value="dare">
+                    <span>Действие</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="category" value="mix" checked>
+                    <span>Микс</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="field">
+                <legend>Таймер на раунд</legend>
+                <p class="field-help">Когда время выходит, никто не проигрывает. Просто решите, что делать дальше.</p>
+                <div class="timer-options" id="timer-options">
+                  <label><input type="radio" name="timer" value="30"><span>30 сек</span></label>
+                  <label><input type="radio" name="timer" value="60" checked><span>60 сек</span></label>
+                  <label><input type="radio" name="timer" value="90"><span>90 сек</span></label>
+                  <label><input type="radio" name="timer" value="0"><span>Без таймера</span></label>
+                </div>
+              </fieldset>
+
+              <div class="field field--tight">
+                <div class="switch-row">
+                  <div>
+                    <label class="switch-title" for="setup-sound">Звук</label>
+                    <p class="field-help">Мягкие сигналы карточек. Без музыки и внешних файлов.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setup-sound" name="sound" checked>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Включить звук</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="input-label" for="stop-word">Стоп-слово</label>
+                <p class="field-help">Если кто-то произносит это слово, раунд сразу заканчивается. Без вопросов и без штрафа.</p>
+                <input class="text-input" id="stop-word" name="stopWord" type="text" maxlength="24" value="Стоп" autocomplete="off" spellcheck="false">
+              </div>
+
+              <label class="consent-check" for="consent">
+                <input type="checkbox" id="consent" name="consent">
+                <span class="check-mark" aria-hidden="true"></span>
+                <span>Всем участникам есть 18, и все согласны играть. Я понимаю, что любой раунд можно пропустить без объяснений.</span>
+              </label>
+              <p class="form-error" id="form-error" role="alert" hidden>Подтвердите согласие всех участников — без этого игру не начать.</p>
+
+              <button class="btn btn-primary btn-wide" type="submit" id="start-game">Начать игру</button>
+            </div>
+
+            <aside class="setup-aside" aria-label="Параметры вечера">
+              <div class="summary-card">
+                <p class="eyebrow">Ваш вечер</p>
+                <h2>Коротко о главном</h2>
+                <dl class="summary-list">
+                  <div><dt>Игроки</dt><dd id="aside-players">4</dd></div>
+                  <div><dt>Уровень</dt><dd id="aside-level">Мягко</dd></div>
+                  <div><dt>Карточки</dt><dd id="aside-category">Микс</dd></div>
+                  <div><dt>Таймер</dt><dd id="aside-timer">60 сек</dd></div>
+                  <div><dt>Стоп-слово</dt><dd id="aside-stop">Стоп</dd></div>
+                </dl>
+                <p class="aside-note">Пропуск — часть игры. Никаких штрафов, счётчиков «проигрышей» и давления.</p>
+              </div>
+            </aside>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen game-screen" id="screen-game" hidden aria-labelledby="game-title">
+        <h1 class="sr-only" id="game-title">Игровой экран</h1>
+        <div class="container game-shell">
+          <div class="game-top">
+            <button class="icon-btn" id="game-safety" type="button" aria-label="Безопасность и стоп-слово">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6l-7-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="m9.4 12 1.8 1.8 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <div class="round-chip">
+              <span id="round-label">Раунд 1</span>
+              <span class="round-sep" aria-hidden="true"></span>
+              <span id="game-level">Мягко</span>
+            </div>
+            <button class="stop-btn" id="game-stop" type="button">Стоп</button>
+          </div>
+
+          <div class="hud">
+            <div class="player-block">
+              <span class="avatar" id="player-avatar" aria-hidden="true">А</span>
+              <div>
+                <span class="hud-label">Отвечает</span>
+                <strong id="player-name">Аня</strong>
+              </div>
+            </div>
+            <div class="timer" id="timer" aria-label="Таймер раунда">
+              <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+                <circle class="timer-track" cx="28" cy="28" r="24"></circle>
+                <circle class="timer-ring" id="timer-ring" cx="28" cy="28" r="24"></circle>
+              </svg>
+              <span id="timer-value">60</span>
+            </div>
+          </div>
+
+          <div class="card-stage">
+            <div class="card-glow" aria-hidden="true"></div>
+            <article class="game-card" id="game-card" aria-label="Карточка задания">
+              <div class="game-card__inner" id="game-card-inner">
+                <div class="card-top">
+                  <span class="type-badge" id="card-type" data-type="truth">Правда</span>
+                  <span class="card-level" id="card-level">Уровень 1 · Мягко</span>
+                </div>
+                <p class="card-text" id="card-text">Что для тебя идеальное свидание?</p>
+                <div class="card-bottom">
+                  <span class="card-rule">Предложение, а не приказ</span>
+                  <span class="card-stop">Стоп-слово: <b id="card-stopword">Стоп</b></span>
+                </div>
+                <div class="swipe-overlay swipe-overlay--skip" aria-hidden="true">Пропустить</div>
+                <div class="swipe-overlay swipe-overlay--done" aria-hidden="true">Выполнено</div>
+              </div>
+            </article>
+          </div>
+
+          <p class="swipe-hint">Свайп влево — пропустить, вправо — выполнено</p>
+          <p class="sr-only" id="game-status" aria-live="polite"></p>
+
+          <div class="game-actions">
+            <button class="btn btn-ghost" id="btn-skip" type="button">Пропустить</button>
+            <button class="btn btn-quiet" id="btn-swap" type="button">Другая карточка</button>
+            <button class="btn btn-primary" id="btn-done" type="button">Выполнено</button>
+          </div>
+          <p class="game-consent">Участие добровольное. Любой может сказать стоп-слово или выйти из игры.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-summary" hidden aria-labelledby="summary-title">
+        <div class="container page summary">
+          <p class="eyebrow">Финал вечера</p>
+          <h1 id="summary-title" tabindex="-1">Вечер в цифрах</h1>
+          <p class="summary-lead" id="summary-lead">Спасибо, что играли по согласию.</p>
+
+          <div class="share-preview" id="share-preview" aria-label="Карточка итогов">
+            <div class="share-preview__top">
+              <span class="share-preview__brand">П/Д</span>
+              <span class="share-preview__badge">18+</span>
+            </div>
+            <p class="share-preview__kicker">Итог вечера</p>
+            <p class="share-preview__title">Правда<br><em>или действие</em></p>
+            <p class="share-preview__level" id="preview-level">Мягко · Микс</p>
+            <div class="share-preview__stats">
+              <div><b id="preview-rounds">0</b><span>раундов</span></div>
+              <div><b id="preview-done">0</b><span>выполнено</span></div>
+              <div><b id="preview-skipped">0</b><span>пропущено</span></div>
+              <div><b id="preview-time">0</b><span>минут</span></div>
+            </div>
+            <p class="share-preview__leader" id="preview-leader"></p>
+            <div class="share-preview__foot">
+              <span id="preview-date"></span>
+              <span>Согласие важнее смелости</span>
+            </div>
+          </div>
+
+          <p class="summary-note" id="summary-note" hidden></p>
+          <p class="summary-leader" id="summary-leader"></p>
+
+          <div class="summary-actions">
+            <button class="btn btn-primary" id="download-card" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v9m0 0 4-4m-4 4L6 8M4 15h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              Скачать карточку-итог
+            </button>
+            <button class="btn btn-ghost" id="play-again" type="button">Сыграть ещё</button>
+            <button class="btn btn-quiet" type="button" data-go="home">На главную</button>
+          </div>
+          <p class="summary-privacy">Итог сохраняется только в вашем браузере. Никаких отправок и трекеров.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-safety" hidden aria-labelledby="safety-title">
+        <div class="container page">
+          <button class="back-link" type="button" data-go="home">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16 10H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            На главную
+          </button>
+          <div class="page-head page-head--narrow">
+            <p class="eyebrow">Безопасность</p>
+            <h1 id="safety-title" tabindex="-1">Хороший вечер начинается с «нет»</h1>
+            <p>Здесь нет ведущего и нет обязательств. Есть только взрослые люди, которые сами решают, где их граница.</p>
+          </div>
+
+          <div class="principles">
+            <article class="principle">
+              <span class="principle-num">01</span>
+              <h2>Только 18+</h2>
+              <p>Игра создана для взрослых. Если есть сомнения в возрасте кого-то из компании — этот вечер не для него.</p>
+            </article>
+            <article class="principle">
+              <span class="principle-num">02</span>
+              <h2>Согласие всех</h2>
+              <p>Перед началом убедитесь, что все согласны и понимают правила. Один отказ — достаточная причина не играть.</p>
+            </article>
+            <article class="principle">
+              <span class="principle-num">03</span>
+              <h2>Стоп-слово</h2>
+              <p>Любой участник может сказать стоп-слово в любой момент. Раунд сразу заканчивается, без объяснений и штрафов.</p>
+            </article>
+            <article class="principle">
+              <span class="principle-num">04</span>
+              <h2>Границы важнее</h2>
+              <p>Карточка — предложение. Отказ, пропуск и выход из игры — нормальная часть вечера, а не поражение.</p>
+            </article>
+          </div>
+
+          <div class="safety-grid">
+            <div class="panel">
+              <p class="eyebrow">Настройки</p>
+              <h2>Стоп-слово и звук</h2>
+              <form id="safety-form">
+                <label class="input-label" for="safety-stopword">Стоп-слово</label>
+                <p class="field-help">Короткое и однозначное. Его произносят, когда хотят остановиться.</p>
+                <div class="inline-form">
+                  <input class="text-input" id="safety-stopword" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+                  <button class="btn btn-ghost" type="submit">Сохранить</button>
+                </div>
+                <div class="switch-row switch-row--bordered">
+                  <div>
+                    <label class="switch-title" for="safety-sound">Звук</label>
+                    <p class="field-help">Мягкие сигналы интерфейса.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="safety-sound">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">Включить звук</span>
+                  </label>
+                </div>
+              </form>
+              <p class="panel-note">Стоп-игра доступна в один клик на игровом экране.</p>
+            </div>
+
+            <div class="panel">
+              <p class="eyebrow">Прогресс</p>
+              <h2>История вечеров</h2>
+              <p class="field-help">Последние сессии хранятся только в этом браузере.</p>
+              <ul class="history-list" id="safety-history">
+                <li class="history-empty">Пока нет записей. Сыграйте первый вечер.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel panel--danger">
+            <div>
+              <p class="eyebrow">Данные</p>
+              <h2>Удалить всё</h2>
+              <p class="field-help">Возрастная отметка, настройки, имена и история вечеров будут удалены из localStorage. Игру можно начать заново.</p>
+            </div>
+            <button class="btn btn-wine" id="delete-data" type="button">Удалить данные</button>
+          </div>
+
+          <p class="safety-foot">Никаких аккаунтов, аналитики и внешних запросов. Всё, что вы вводите, остаётся на этом устройстве.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">П/Д</span>
+          <span>Правда или действие <small>18+</small></span>
+        </div>
+        <p class="footer-note">Только текст. Без изображений, трекеров и сбора данных.</p>
+        <nav class="footer-nav" aria-label="Дополнительная навигация">
+          <button class="link-btn" type="button" data-go="setup">Играть</button>
+          <button class="link-btn" type="button" data-go="safety">Безопасность</button>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <p class="eyebrow" id="modal-kicker">Подтверждение</p>
+      <h2 id="modal-title">Завершить вечер?</h2>
+      <p id="modal-text">Покажем статистику сессии.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel" type="button">Отмена</button>
+        <button class="btn btn-wine" id="modal-confirm" type="button">Завершить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="safety-dialog" aria-labelledby="safety-dialog-title">
+    <div class="modal-panel">
+      <p class="eyebrow">Безопасность</p>
+      <h2 id="safety-dialog-title">Всё под контролем</h2>
+      <p>Стоп-слово: <strong id="modal-stopword">Стоп</strong>. Если прозвучало — раунд закончен, никто ничего не должен.</p>
+      <ul class="modal-list">
+        <li>Пропуск доступен в любой момент и без штрафа.</li>
+        <li>Кнопка «Стоп» сразу завершает игру и показывает итог.</li>
+        <li>Все задания — предложения. Согласие можно отозвать.</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="safety-continue" type="button">Продолжить</button>
+        <button class="btn btn-wine" id="safety-stop" type="button">Стоп игра</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
