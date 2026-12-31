@@ -243,14 +243,42 @@ async function main() {
   await sleep(400);
   await capture('desktop-summary', true);
 
+  await evaluate(`
+    window.__dl = null;
+    (function () {
+      var original = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        var link = this;
+        if (!link.download) return original.call(link);
+        fetch(link.href)
+          .then(function (response) { return response.blob(); })
+          .then(function (blob) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              window.__dl = {
+                name: link.download,
+                data: String(reader.result).split(',')[1]
+              };
+            };
+            reader.readAsDataURL(blob);
+          });
+      };
+    })();
+    true;
+  `);
   await evaluate("document.querySelector('#download-card').click(); true");
-  await sleep(1000);
-  const downloaded = path.join(downloads, 'pravda-ili-deystvie-itog.png');
-  if (fs.existsSync(downloaded)) {
-    fs.copyFileSync(downloaded, path.join(OUT, 'share-card.png'));
-    console.log('screenshot: screenshots/share-card.png');
+
+  let downloaded = null;
+  for (let i = 0; i < 30; i += 1) {
+    downloaded = await evaluate('window.__dl');
+    if (downloaded && downloaded.data) break;
+    await sleep(200);
+  }
+  if (downloaded && downloaded.data) {
+    fs.writeFileSync(path.join(OUT, 'share-card.png'), Buffer.from(downloaded.data, 'base64'));
+    console.log('screenshot: screenshots/share-card.png (' + downloaded.name + ')');
   } else {
-    console.warn('PNG-итог не скачался, пропускаю share-card.png');
+    console.warn('PNG-итог не сформировался, пропускаю share-card.png');
   }
   await sleep(1600);
 
@@ -258,7 +286,55 @@ async function main() {
   await sleep(300);
   await capture('desktop-safety', true);
 
-  /* ---------- Mobile ---------- */
+  /* ---------- Обычная версия (desktop) ---------- */
+  await evaluate("document.querySelector('#mode-toggle').click(); true");
+  await sleep(2800);
+  await evaluate("document.querySelector('.site-nav [data-go=\"home\"]').click(); true");
+  await sleep(300);
+  await capture('desktop-classic-home', true);
+
+  await evaluate("document.querySelector('.hero-actions [data-go=\"setup\"]').click(); true");
+  await sleep(300);
+  await capture('desktop-classic-setup', true);
+
+  await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
+  await sleep(450);
+  await capture('desktop-classic-game', false);
+
+  for (const action of ['done', 'skip', 'done']) {
+    if (action === 'done') await evaluate("document.querySelector('#btn-done').click(); true");
+    else await evaluate("document.querySelector('#btn-skip').click(); true");
+    await sleep(140);
+  }
+  await evaluate("document.querySelector('#game-stop').click(); true");
+  await sleep(420);
+  await capture('desktop-classic-summary', true);
+
+  await evaluate('window.__dl = null; true');
+  await evaluate("document.querySelector('#download-card').click(); true");
+  let classicDownload = null;
+  for (let i = 0; i < 30; i += 1) {
+    classicDownload = await evaluate('window.__dl');
+    if (classicDownload && classicDownload.data) break;
+    await sleep(200);
+  }
+  if (classicDownload && classicDownload.data) {
+    fs.writeFileSync(path.join(OUT, 'share-card-classic.png'), Buffer.from(classicDownload.data, 'base64'));
+    console.log('screenshot: screenshots/share-card-classic.png (' + classicDownload.name + ')');
+  } else {
+    console.warn('Классический PNG-итог не сформировался, пропускаю share-card-classic.png');
+  }
+
+  /* ---------- Mobile (18+) ---------- */
+  await evaluate(`
+    var saved = JSON.parse(localStorage.getItem('tod.settings.v1') || '{}');
+    saved.mode = 'adult';
+    localStorage.setItem('tod.settings.v1', JSON.stringify(saved));
+    localStorage.setItem('tod.age', 'adult');
+    location.reload();
+    true;
+  `);
+  await sleep(500);
   await setViewport(390, 844, true);
   await navigate(BASE);
   await capture('mobile-home', true);
@@ -294,10 +370,27 @@ async function main() {
   await sleep(220);
   await capture('mobile-neutral', false);
 
-  /* ---------- Narrow 320px ---------- */
-  await setViewport(320, 640, true);
-  await evaluate("localStorage.setItem('tod.age','adult'); location.reload(); true");
+  await evaluate("document.querySelector('#neutral-classic').click(); true");
+  await sleep(2800);
+  await capture('mobile-classic-home', true);
+
+  await evaluate("document.querySelector('.hero-actions [data-go=\"setup\"]').click(); true");
+  await sleep(300);
+  await evaluate("document.querySelector('#consent').checked = true; document.querySelector('#setup-form').requestSubmit(); true");
   await sleep(450);
+  await capture('mobile-classic-game', false);
+
+  /* ---------- Narrow 320px (18+) ---------- */
+  await setViewport(320, 640, true);
+  await evaluate(`
+    var saved = JSON.parse(localStorage.getItem('tod.settings.v1') || '{}');
+    saved.mode = 'adult';
+    localStorage.setItem('tod.settings.v1', JSON.stringify(saved));
+    localStorage.setItem('tod.age', 'adult');
+    location.reload();
+    true;
+  `);
+  await sleep(500);
   const overflowHome = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   await capture('mobile-320-home', true);
 
@@ -308,6 +401,15 @@ async function main() {
   const overflowGame = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   await capture('mobile-320-game', false);
   console.log('Горизонтальный overflow на 320px (должно быть 0):', overflowHome, overflowGame);
+
+  /* ---------- Narrow 320px (обычная) ---------- */
+  await evaluate("document.querySelector('#mode-toggle').click(); true");
+  await sleep(2800);
+  await evaluate("document.querySelector('.site-nav [data-go=\"home\"]').click(); true");
+  await sleep(300);
+  const overflowClassic = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  await capture('mobile-320-classic-home', true);
+  console.log('Горизонтальный overflow обычной версии на 320px (должно быть 0):', overflowClassic);
 
   console.log('Готово. Скриншоты в папке screenshots/.');
 }

@@ -4,14 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B0B0F">
-  <meta name="description" content="Правда или действие 18+ — взрослая игра для компании. 200 карточек, четыре уровня смелости, стоп-слово и пропуск без штрафа. Без регистрации и трекеров.">
-  <title>Правда или действие 18+ — игра для взрослого вечера</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0F'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23E8B04B'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='22' fill='%23E8B04B'%3E18%2B%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Правда или действие — игра для компании: обычная версия без взрослых тем и версия 18+. 400 карточек, четыре уровня, стоп-слово и пропуск без штрафа. Без регистрации и трекеров.">
+  <title>Правда или действие — игра для компании и взрослого вечера</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0F'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23E8B04B'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23E8B04B'%3E%D0%9F/%D0%94%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script>
     (function () {
       try {
-        if (localStorage.getItem('tod.age') === 'adult') {
+        var mode = null;
+        try {
+          var saved = JSON.parse(localStorage.getItem('tod.settings.v1') || '{}');
+          mode = saved && saved.mode;
+        } catch (error) { /* ignore */ }
+        if (mode === 'classic' || localStorage.getItem('tod.age') === 'adult') {
           document.documentElement.classList.add('age-ok');
         }
       } catch (error) { /* приватный режим — гейт останется видимым */ }
@@ -30,14 +35,15 @@
       </div>
       <div class="age-gate__content">
         <div class="age-gate__number" aria-hidden="true">18<span>+</span></div>
-        <p class="eyebrow">Только для взрослых</p>
+        <p class="eyebrow">Две версии игры</p>
         <h1 id="age-title" tabindex="-1">Сначала — <em>честно</em></h1>
-        <p class="age-gate__lead">Здесь есть флирт, намёки и взрослые темы. Никаких откровенных изображений — только разговоры и задания, от которых можно отказаться.</p>
+        <p class="age-gate__lead">Версия 18+ — флирт, намёки и взрослые темы, только для совершеннолетних. Обычная версия — смешные истории и импровизации без взрослых тем, для любой компании.</p>
         <div class="age-gate__actions">
           <button class="btn btn-primary" id="age-yes" type="button">Мне есть 18</button>
+          <button class="btn btn-ghost" id="age-classic" type="button">Обычная версия · без 18+</button>
           <button class="link-btn" id="age-no" type="button">Мне нет 18</button>
         </div>
-        <p class="age-gate__fine">Подтверждая, вы соглашаетесь играть добровольно и уважать границы друг друга. Возраст хранится только в вашем браузере.</p>
+        <p class="age-gate__fine">Выбирая версию 18+, вы подтверждаете, что вам есть 18. Игра добровольная: любой раунд можно пропустить, а возраст хранится только в вашем браузере.</p>
       </div>
       <p class="age-gate__foot">Без трекеров · Без регистрации · Только текст</p>
     </div>
@@ -48,8 +54,11 @@
       <span class="brand-mark" aria-hidden="true">П/Д</span>
       <p class="eyebrow">18+</p>
       <h1 id="neutral-title" tabindex="-1">Этот вечер подождёт</h1>
-      <p>Игра предназначена для взрослых. Возвращайтесь, когда вам исполнится 18.</p>
-      <button class="link-btn" id="neutral-back" type="button">Я указал(а) возраст неверно</button>
+      <p>Версия 18+ предназначена для взрослых. Возвращайтесь к ней, когда вам исполнится 18 — или играйте в обычную версию без взрослых тем.</p>
+      <div class="neutral__actions">
+        <button class="btn btn-primary" id="neutral-classic" type="button">Играть в обычную версию</button>
+        <button class="link-btn" id="neutral-back" type="button">Я указал(а) возраст неверно</button>
+      </div>
     </div>
   </section>
 
@@ -58,12 +67,13 @@
       <div class="container header-inner">
         <button class="brand" type="button" data-go="home" aria-label="Правда или действие — на главную">
           <span class="brand-mark" aria-hidden="true">П/Д</span>
-          <span class="brand-name">Правда или действие <small>18+</small></span>
+          <span class="brand-name">Правда или действие <small class="age-tag">18+</small></span>
         </button>
         <nav class="site-nav" aria-label="Основная навигация">
           <button class="nav-link" type="button" data-go="home">Главная</button>
           <button class="nav-link" type="button" data-go="setup">Играть</button>
           <button class="nav-link" type="button" data-go="safety">Безопасность</button>
+          <button class="nav-link mode-toggle" id="mode-toggle" type="button">Обычная версия</button>
         </nav>
         <button class="icon-btn sound-btn" id="sound-button" type="button" aria-pressed="true" aria-label="Выключить звук" title="Звук">
           <svg class="icon icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -82,9 +92,15 @@
       <section class="screen" id="screen-home">
         <div class="hero container">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Игра для взрослых · 18+</p>
+            <div class="mode-row">
+              <div class="mode-switch" role="group" aria-label="Версия игры">
+                <button class="mode-switch__btn" type="button" data-mode="classic" aria-pressed="false">Обычная</button>
+                <button class="mode-switch__btn" type="button" data-mode="adult" aria-pressed="true">18+</button>
+              </div>
+              <span class="mode-note" id="mode-note">Флирт и взрослые темы</span>
+            </div>
             <h1 class="hero-title" tabindex="-1">Правда<br><em>или действие</em></h1>
-            <p class="hero-lead">Коктейль-бар, а не экзамен. Разговоры, комплименты и маленькие рискованные сцены — в вашей компании и только по согласию.</p>
+            <p class="hero-lead" id="hero-lead">Не экзамен, а вечер разговоров. Смешные истории, импровизации и задания на смелость — в вашей компании и только по согласию.</p>
             <div class="hero-actions">
               <button class="btn btn-primary" type="button" data-go="setup">
                 Начать вечер
@@ -94,7 +110,7 @@
             </div>
             <ul class="hero-meta" aria-label="Кратко об игре">
               <li>2–10 игроков</li>
-              <li>200 карточек</li>
+              <li>200 карточек в версии</li>
               <li>Без регистрации</li>
             </ul>
           </div>
@@ -105,22 +121,22 @@
               <div class="deck-card deck-card--back"></div>
               <div class="deck-card deck-card--mid">
                 <span class="mini-tag mini-tag--dare">Действие</span>
-                <p class="mini-question mini-question--small">Изобрази человека, который впервые влюбился.</p>
-                <span class="mini-foot">Мягко · 25 заданий</span>
+                <p class="mini-question mini-question--small" id="hero-mid-text">Изобрази человека, который впервые влюбился.</p>
+                <span class="mini-foot" id="hero-mid-level">Мягко · 25 заданий</span>
               </div>
               <article class="deck-card deck-card--front">
                 <div class="mini-top">
                   <span class="mini-tag mini-tag--truth">Правда</span>
-                  <span class="mini-level">Мягко · 01</span>
+                  <span class="mini-level" id="hero-front-level">Мягко · 01</span>
                 </div>
-                <p class="mini-question">Что для тебя идеальное свидание?</p>
+                <p class="mini-question" id="hero-front-text">Что для тебя идеальное свидание?</p>
                 <div class="mini-bottom">
                   <span>Правда или действие</span>
-                  <span class="mini-badge">18+</span>
+                  <span class="mini-badge" id="hero-badge">18+</span>
                 </div>
               </article>
             </div>
-            <p class="hero-caption">200 карточек · 4 уровня · 0 неловких пауз</p>
+            <p class="hero-caption">200 карточек в версии · 4 уровня · 0 неловких пауз</p>
           </div>
         </div>
 
@@ -133,12 +149,12 @@
             <li class="step">
               <span class="step-num">01</span>
               <h3>Соберите своих</h3>
-              <p>От двух до десяти взрослых, которые согласны играть. Настройте имена, таймер и стоп-слово.</p>
+              <p>От двух до десяти человек, которые согласны играть. Настройте имена, таймер и стоп-слово.</p>
             </li>
             <li class="step">
               <span class="step-num">02</span>
               <h3>Выберите смелость</h3>
-              <p>Четыре уровня — от лёгкого флирта до смелых признаний. Категорию можно оставить миксом.</p>
+              <p>Четыре уровня — от лёгких вопросов до смелых импровизаций. Категорию можно оставить миксом.</p>
             </li>
             <li class="step">
               <span class="step-num">03</span>
@@ -166,7 +182,7 @@
               <h2 id="consent-title">Согласие важнее смелости.</h2>
             </div>
             <div class="consent-copy">
-              <p>Игра начинается, только если все за столом — взрослые и согласны. Любой может сказать стоп-слово или пропустить раунд без объяснений.</p>
+              <p>Игра начинается, только если все за столом согласны. Любой может сказать стоп-слово или пропустить раунд без объяснений.</p>
               <div class="consent-actions">
                 <button class="btn btn-wine" type="button" data-go="setup">Играть по правилам</button>
                 <button class="link-btn" type="button" data-go="safety">Правила безопасности</button>
@@ -190,6 +206,15 @@
 
           <form class="setup-grid" id="setup-form" novalidate>
             <div class="setup-main">
+              <fieldset class="field">
+                <legend>Версия игры</legend>
+                <p class="field-help">Обычная — смешные истории и импровизации, без взрослых тем. 18+ — флирт и откровенные вопросы, только для совершеннолетних.</p>
+                <div class="mode-switch mode-switch--wide" role="group" aria-label="Версия игры">
+                  <button class="mode-switch__btn" type="button" data-mode="classic" aria-pressed="false">Обычная</button>
+                  <button class="mode-switch__btn" type="button" data-mode="adult" aria-pressed="true">18+</button>
+                </div>
+              </fieldset>
+
               <fieldset class="field">
                 <legend>Кто за столом?</legend>
                 <p class="field-help">От 2 до 10 человек. Имена необязательны — можно оставить «Игрок 1».</p>
@@ -262,7 +287,7 @@
               <label class="consent-check" for="consent">
                 <input type="checkbox" id="consent" name="consent">
                 <span class="check-mark" aria-hidden="true"></span>
-                <span>Всем участникам есть 18, и все согласны играть. Я понимаю, что любой раунд можно пропустить без объяснений.</span>
+                <span id="consent-text">Всем участникам есть 18, и все согласны играть. Я понимаю, что любой раунд можно пропустить без объяснений.</span>
               </label>
               <p class="form-error" id="form-error" role="alert" hidden>Подтвердите согласие всех участников — без этого игру не начать.</p>
 
@@ -359,7 +384,7 @@
           <div class="share-preview" id="share-preview" aria-label="Карточка итогов">
             <div class="share-preview__top">
               <span class="share-preview__brand">П/Д</span>
-              <span class="share-preview__badge">18+</span>
+              <span class="share-preview__badge" id="preview-badge">18+</span>
             </div>
             <p class="share-preview__kicker">Итог вечера</p>
             <p class="share-preview__title">Правда<br><em>или действие</em></p>
@@ -401,14 +426,14 @@
           <div class="page-head page-head--narrow">
             <p class="eyebrow">Безопасность</p>
             <h1 id="safety-title" tabindex="-1">Хороший вечер начинается с «нет»</h1>
-            <p>Здесь нет ведущего и нет обязательств. Есть только взрослые люди, которые сами решают, где их граница.</p>
+            <p>Здесь нет ведущего и нет обязательств. Есть только люди, которые сами решают, где их граница.</p>
           </div>
 
           <div class="principles">
             <article class="principle">
               <span class="principle-num">01</span>
-              <h2>Только 18+</h2>
-              <p>Игра создана для взрослых. Если есть сомнения в возрасте кого-то из компании — этот вечер не для него.</p>
+              <h2>Возраст и формат</h2>
+              <p>Версия 18+ — только для взрослых. Обычная версия — без взрослых тем, для любой компании.</p>
             </article>
             <article class="principle">
               <span class="principle-num">02</span>
@@ -481,7 +506,7 @@
       <div class="container footer-inner">
         <div class="footer-brand">
           <span class="brand-mark" aria-hidden="true">П/Д</span>
-          <span>Правда или действие <small>18+</small></span>
+          <span>Правда или действие <small class="age-tag">18+</small></span>
         </div>
         <p class="footer-note">Только текст. Без изображений, трекеров и сбора данных.</p>
         <nav class="footer-nav" aria-label="Дополнительная навигация">
@@ -524,6 +549,7 @@
   </dialog>
 
   <script src="cards.js"></script>
+  <script src="cards-classic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

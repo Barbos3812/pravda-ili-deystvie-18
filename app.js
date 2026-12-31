@@ -1,15 +1,49 @@
 (function () {
   'use strict';
 
-  var content = window.TOD_CONTENT;
-  if (!content || !Array.isArray(content.CARDS)) {
-    console.error('Не удалось загрузить cards.js');
+  var adultContent = window.TOD_CONTENT;
+  var classicContent = window.TOD_CLASSIC;
+
+  if (!adultContent || !Array.isArray(adultContent.CARDS) || !classicContent || !Array.isArray(classicContent.CARDS)) {
+    console.error('Не удалось загрузить карточки: проверьте cards.js и cards-classic.js');
     return;
   }
 
-  var TIERS = content.TIERS;
-  var CARDS = content.CARDS;
-  var LEVEL_BY_NUMBER = content.LEVEL_BY_NUMBER;
+  var PACKS = {
+    adult: adultContent,
+    classic: classicContent
+  };
+
+  var MODE_COPY = {
+    adult: {
+      note: 'Флирт и взрослые темы',
+      lead: 'Коктейль-бар, а не экзамен. Разговоры, комплименты и маленькие рискованные сцены — в вашей компании и только по согласию.',
+      consent: 'Всем участникам есть 18, и все согласны играть. Я понимаю, что любой раунд можно пропустить без объяснений.',
+      title: 'Правда или действие 18+ — игра для взрослого вечера',
+      description: 'Правда или действие 18+ — взрослая игра для компании: 200 карточек, флирт, намёки и откровенные вопросы. Стоп-слово, пропуск без штрафа, без регистрации и трекеров.',
+      badge: '18+',
+      hero: {
+        frontText: 'Что для тебя идеальное свидание?',
+        frontLevel: 'Мягко · 01',
+        midText: 'Изобрази человека, который впервые влюбился.',
+        midLevel: 'Мягко · 25 заданий'
+      }
+    },
+    classic: {
+      note: 'Без взрослых тем · для любой компании',
+      lead: 'Не экзамен, а вечер разговоров. Смешные истории, импровизации и задания на смелость — только по согласию.',
+      consent: 'Все участники согласны играть. Я понимаю, что любой раунд можно пропустить без объяснений.',
+      title: 'Правда или действие — игра для любой компании',
+      description: 'Правда или действие без взрослых тем: 200 карточек для друзей и семьи. Смешные истории, импровизации и вопросы, на которые интересно отвечать.',
+      badge: 'П/Д',
+      hero: {
+        frontText: 'Какой самый странный сон тебе снился?',
+        frontLevel: 'Лёгкий · 01',
+        midText: 'Изобрази кошку или собаку.',
+        midLevel: 'Лёгкий · 25 заданий'
+      }
+    }
+  };
 
   var STORAGE = {
     age: 'tod.age',
@@ -23,15 +57,8 @@
     mix: 'Микс'
   };
 
-  var SCREEN_TITLES = {
-    home: 'Правда или действие 18+ — игра для взрослого вечера',
-    setup: 'Настройка вечера — Правда или действие 18+',
-    game: 'Игра — Правда или действие 18+',
-    summary: 'Итог вечера — Правда или действие 18+',
-    safety: 'Безопасность — Правда или действие 18+'
-  };
-
   var DEFAULT_SETTINGS = {
+    mode: 'adult',
     level: 1,
     category: 'mix',
     timer: 60,
@@ -40,6 +67,22 @@
     playerCount: 4,
     names: ['', '', '', '', '', '', '', '', '', '']
   };
+
+  function activePack() {
+    return PACKS[settings.mode] || PACKS.adult;
+  }
+
+  function screenTitle(name) {
+    var base = settings.mode === 'classic' ? 'Правда или действие' : 'Правда или действие 18+';
+    var suffix = {
+      home: settings.mode === 'classic' ? ' — игра для любой компании' : ' — игра для взрослого вечера',
+      setup: ' — настройка вечера',
+      game: ' — игра',
+      summary: ' — итог вечера',
+      safety: ' — безопасность'
+    };
+    return base + (suffix[name] || suffix.home);
+  }
 
   var $ = function (selector, root) {
     return (root || document).querySelector(selector);
@@ -124,6 +167,7 @@
     }
 
     return {
+      mode: raw.mode === 'classic' ? 'classic' : 'adult',
       level: [1, 2, 3, 4].indexOf(level) !== -1 ? level : DEFAULT_SETTINGS.level,
       category: ['truth', 'dare', 'mix'].indexOf(raw.category) !== -1 ? raw.category : DEFAULT_SETTINGS.category,
       timer: [0, 30, 60, 90].indexOf(timer) !== -1 ? timer : DEFAULT_SETTINGS.timer,
@@ -168,6 +212,7 @@
     if (neutral) neutral.hidden = true;
     if (app) app.hidden = false;
     initApp();
+    applyModeUI();
     showScreen('home', { focus: shouldFocus });
   }
 
@@ -183,11 +228,31 @@
   function bindAgeEvents() {
     var yes = $('#age-yes');
     var no = $('#age-no');
+    var classic = $('#age-classic');
+    var neutralClassic = $('#neutral-classic');
     var back = $('#neutral-back');
 
     if (yes) {
       yes.addEventListener('click', function () {
         setAgeChoice('adult');
+        settings.mode = 'adult';
+        saveJSON(STORAGE.settings, settings);
+        enterApp(true);
+      });
+    }
+
+    if (classic) {
+      classic.addEventListener('click', function () {
+        settings.mode = 'classic';
+        saveJSON(STORAGE.settings, settings);
+        enterApp(true);
+      });
+    }
+
+    if (neutralClassic) {
+      neutralClassic.addEventListener('click', function () {
+        settings.mode = 'classic';
+        saveJSON(STORAGE.settings, settings);
         enterApp(true);
       });
     }
@@ -214,7 +279,9 @@
 
   function bootAge() {
     var choice = getAgeChoice();
-    if (choice === 'adult') {
+    if (settings.mode === 'classic') {
+      enterApp(false);
+    } else if (choice === 'adult') {
       enterApp(false);
     } else if (choice === 'minor') {
       showNeutral();
@@ -237,7 +304,99 @@
     renderHistory();
     bindAppEvents();
     applySoundUI();
+    applyModeUI();
     if (ageGate) ageGate.hidden = true;
+  }
+
+  /* ---------------- Версия игры ---------------- */
+
+  function applyModeUI() {
+    var mode = settings.mode === 'classic' ? 'classic' : 'adult';
+    var copy = MODE_COPY[mode];
+
+    document.body.dataset.mode = mode;
+
+    $$('.age-tag').forEach(function (tag) {
+      tag.hidden = mode === 'classic';
+    });
+
+    $$('.mode-switch__btn').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-mode') === mode ? 'true' : 'false');
+    });
+
+    var note = $('#mode-note');
+    if (note) note.textContent = copy.note;
+
+    var toggle = $('#mode-toggle');
+    if (toggle) toggle.textContent = mode === 'adult' ? 'Обычная версия' : 'Версия 18+';
+
+    var lead = $('#hero-lead');
+    if (lead) lead.textContent = copy.lead;
+
+    var frontText = $('#hero-front-text');
+    if (frontText) frontText.textContent = copy.hero.frontText;
+    var frontLevel = $('#hero-front-level');
+    if (frontLevel) frontLevel.textContent = copy.hero.frontLevel;
+    var midText = $('#hero-mid-text');
+    if (midText) midText.textContent = copy.hero.midText;
+    var midLevel = $('#hero-mid-level');
+    if (midLevel) midLevel.textContent = copy.hero.midLevel;
+    var heroBadge = $('#hero-badge');
+    if (heroBadge) heroBadge.textContent = copy.badge;
+
+    var consentText = $('#consent-text');
+    if (consentText) consentText.textContent = copy.consent;
+
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', copy.description);
+
+    if (ageGate && ageGate.hidden) {
+      document.title = screenTitle(currentScreen);
+    }
+  }
+
+  function applyMode(mode) {
+    var next = mode === 'classic' ? 'classic' : 'adult';
+    settings.mode = next;
+    saveJSON(STORAGE.settings, settings);
+    if (setupDraft) setupDraft.mode = next;
+
+    applyModeUI();
+
+    if (appInitialized) {
+      renderModes();
+      if (setupDraft) {
+        renderLevels();
+        updateAside();
+      }
+    }
+  }
+
+  function requestMode(mode) {
+    var next = mode === 'classic' ? 'classic' : 'adult';
+    if (next === settings.mode) return;
+
+    if (next === 'adult' && getAgeChoice() !== 'adult') {
+      openModal({
+        kicker: 'Версия 18+',
+        title: 'Подтвердите возраст',
+        text: 'Версия 18+ содержит флирт, намёки и взрослые темы. Она доступна только совершеннолетним.',
+        confirmLabel: 'Мне есть 18',
+        cancelLabel: 'Обычная версия',
+        onConfirm: function () {
+          setAgeChoice('adult');
+          applyMode('adult');
+          playSound('save');
+          showToast('Включена версия 18+.');
+        }
+      });
+      return;
+    }
+
+    if (setupDraft) collectPlayerNames();
+    applyMode(next);
+    playSound('save');
+    showToast(next === 'adult' ? 'Включена версия 18+.' : 'Включена обычная версия.');
   }
 
   /* ---------------- Экраны ---------------- */
@@ -253,7 +412,7 @@
 
     currentScreen = name;
     document.body.dataset.screen = name;
-    document.title = SCREEN_TITLES[name] || SCREEN_TITLES.home;
+    document.title = screenTitle(name);
 
     if (opts.scroll !== false) {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -294,7 +453,7 @@
   }
 
   function openSetup(level) {
-    if (level && LEVEL_BY_NUMBER[level]) {
+    if (level && activePack().LEVEL_BY_NUMBER[level]) {
       settings.level = level;
       saveJSON(STORAGE.settings, settings);
     }
@@ -396,7 +555,7 @@
     if (!grid) return;
     grid.textContent = '';
 
-    TIERS.forEach(function (tier) {
+    activePack().TIERS.forEach(function (tier) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'mode-card';
@@ -428,9 +587,10 @@
   /* ---------------- Настройка ---------------- */
 
   function renderSetup() {
-    if (!LEVEL_BY_NUMBER[settings.level]) settings.level = 1;
+    if (!activePack().LEVEL_BY_NUMBER[settings.level]) settings.level = 1;
 
     setupDraft = {
+      mode: settings.mode,
       count: settings.playerCount,
       names: settings.names.slice(0, 10),
       level: settings.level,
@@ -472,7 +632,7 @@
     if (!wrap || !setupDraft) return;
     wrap.textContent = '';
 
-    TIERS.forEach(function (tier) {
+    activePack().TIERS.forEach(function (tier) {
       var label = document.createElement('label');
       label.className = 'level-choice';
 
@@ -585,7 +745,7 @@
 
   function updateAside() {
     if (!setupDraft) return;
-    var tier = LEVEL_BY_NUMBER[setupDraft.level] || TIERS[0];
+    var tier = activePack().LEVEL_BY_NUMBER[setupDraft.level] || activePack().TIERS[0];
     var asidePlayers = $('#aside-players');
     var asideLevel = $('#aside-level');
     var asideCategory = $('#aside-category');
@@ -612,8 +772,8 @@
     return copy;
   }
 
-  function buildDeck(level, category) {
-    return shuffle(CARDS.filter(function (card) {
+  function buildDeck(pack, level, category) {
+    return shuffle(pack.CARDS.filter(function (card) {
       return card.level === level && (category === 'mix' || card.type === category);
     }));
   }
@@ -624,6 +784,9 @@
       return clean || 'Игрок ' + (index + 1);
     });
 
+    var mode = source.mode === 'classic' ? 'classic' : 'adult';
+    var pack = PACKS[mode];
+
     clearTimer();
     clearPending();
 
@@ -633,11 +796,13 @@
       ended: false,
       locked: false,
       players: names,
+      mode: mode,
+      pack: pack,
       level: source.level,
       category: source.category,
       timer: source.timer,
       stopWord: source.stopWord,
-      deck: buildDeck(source.level, source.category),
+      deck: buildDeck(pack, source.level, source.category),
       lastId: null,
       current: null,
       playerIndex: 0,
@@ -657,7 +822,7 @@
     var stopword = $('#card-stopword');
     if (stopword) stopword.textContent = game.stopWord;
     var levelLabel = $('#game-level');
-    if (levelLabel) levelLabel.textContent = LEVEL_BY_NUMBER[game.level].label;
+    if (levelLabel) levelLabel.textContent = game.pack.LEVEL_BY_NUMBER[game.level].label;
 
     showScreen('game', { focus: false });
     drawNextCard();
@@ -670,7 +835,7 @@
     clearTimer();
 
     if (!game.deck.length) {
-      game.deck = buildDeck(game.level, game.category);
+      game.deck = buildDeck(game.pack, game.level, game.category);
       if (!game.deck.length) {
         showToast('Для этого уровня пока нет карточек.');
         stopGame('finished');
@@ -708,7 +873,7 @@
       type.dataset.type = card.type;
     }
     var level = $('#card-level');
-    if (level) level.textContent = 'Уровень ' + card.level + ' · ' + LEVEL_BY_NUMBER[card.level].label;
+    if (level) level.textContent = 'Уровень ' + card.level + ' · ' + game.pack.LEVEL_BY_NUMBER[card.level].label;
 
     var text = $('#card-text');
     if (text) {
@@ -735,10 +900,10 @@
       avatar.textContent = first ? first.toUpperCase() : '•';
     }
     if (round) round.textContent = 'Раунд ' + (game.completed + game.skipped + 1);
-    if (level) level.textContent = LEVEL_BY_NUMBER[game.level].label;
+    if (level) level.textContent = game.pack.LEVEL_BY_NUMBER[game.level].label;
     if (stopword) stopword.textContent = game.stopWord;
 
-    document.title = 'Раунд ' + (game.completed + game.skipped + 1) + ' — Правда или действие 18+';
+    document.title = 'Раунд ' + (game.completed + game.skipped + 1) + ' — Правда или действие' + (game.mode === 'adult' ? ' 18+' : '');
   }
 
   function startTimer() {
@@ -1019,7 +1184,7 @@
     var rounds = game.completed + game.skipped;
     var seconds = durationSeconds();
     var minutes = Math.max(1, Math.round(seconds / 60));
-    var tier = LEVEL_BY_NUMBER[game.level] || TIERS[0];
+    var tier = game.pack.LEVEL_BY_NUMBER[game.level] || game.pack.TIERS[0];
     var dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(new Date());
     var leader = leaderText();
 
@@ -1030,9 +1195,12 @@
     var previewLevel = $('#preview-level');
     var previewLeader = $('#preview-leader');
     var previewDate = $('#preview-date');
+    var previewBadge = $('#preview-badge');
     var summaryLead = $('#summary-lead');
     var summaryLeader = $('#summary-leader');
     var summaryNote = $('#summary-note');
+
+    if (previewBadge) previewBadge.textContent = game.mode === 'adult' ? '18+' : 'П/Д';
 
     if (previewRounds) previewRounds.textContent = String(rounds);
     if (previewDone) previewDone.textContent = String(game.completed);
@@ -1084,6 +1252,7 @@
     var history = loadHistory();
     history.unshift({
       date: new Date().toISOString(),
+      mode: game.mode,
       level: game.level,
       category: game.category,
       rounds: rounds,
@@ -1118,7 +1287,8 @@
       strong.textContent = formatHistoryDate(entry.date);
 
       var span = document.createElement('span');
-      var tier = LEVEL_BY_NUMBER[Number(entry.level)];
+      var historyPack = PACKS[entry.mode === 'classic' ? 'classic' : 'adult'];
+      var tier = historyPack.LEVEL_BY_NUMBER[Number(entry.level)];
       var levelLabel = tier ? tier.label : 'Игра';
       var rounds = Number(entry.rounds) || 0;
       var completed = Number(entry.completed) || 0;
@@ -1177,7 +1347,7 @@
     var rounds = game.completed + game.skipped;
     var seconds = durationSeconds();
     var minutes = Math.max(1, Math.round(seconds / 60));
-    var tier = LEVEL_BY_NUMBER[game.level] || TIERS[0];
+    var tier = game.pack.LEVEL_BY_NUMBER[game.level] || game.pack.TIERS[0];
     var dateLabel = new Intl.DateTimeFormat('ru-RU', {
       day: 'numeric',
       month: 'long',
@@ -1222,7 +1392,7 @@
     ctx.fillStyle = '#E8B04B';
     ctx.font = '700 15px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('18+', 948, 144);
+    ctx.fillText(game.mode === 'adult' ? '18+' : 'П/Д', 948, 144);
     ctx.textAlign = 'left';
 
     ctx.fillStyle = '#A49C92';
@@ -1308,7 +1478,7 @@
     ctx.fillStyle = '#E8B04B';
     ctx.font = '700 13px system-ui, sans-serif';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-    ctx.fillText('ПРАВДА ИЛИ ДЕЙСТВИЕ · 18+', 612, 1232);
+    ctx.fillText(game.mode === 'adult' ? 'ПРАВДА ИЛИ ДЕЙСТВИЕ · 18+' : 'ПРАВДА ИЛИ ДЕЙСТВИЕ', 612, 1232);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
     canvas.toBlob(function (blob) {
@@ -1369,6 +1539,20 @@
   /* ---------------- События ---------------- */
 
   function bindAppEvents() {
+    var modeToggle = $('#mode-toggle');
+    if (modeToggle) {
+      modeToggle.addEventListener('click', function () {
+        requestMode(settings.mode === 'adult' ? 'classic' : 'adult');
+      });
+    }
+
+    document.addEventListener('click', function (event) {
+      var modeButton = event.target.closest('[data-mode]');
+      if (!modeButton) return;
+      event.preventDefault();
+      requestMode(modeButton.getAttribute('data-mode'));
+    });
+
     document.addEventListener('click', function (event) {
       var trigger = event.target.closest('[data-go]');
       if (!trigger) return;
@@ -1412,6 +1596,7 @@
         }
 
         settings = normalizeSettings({
+          mode: setupDraft.mode,
           level: setupDraft.level,
           category: setupDraft.category,
           timer: setupDraft.timer,
