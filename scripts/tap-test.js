@@ -296,11 +296,16 @@ async function main() {
   await tap('#btn-done');
   await sleep(500);
   check('Тап по «Выполнено» возвращает выбор', await evaluate("document.querySelector('#choice-stage').hidden === false"));
-  check('После правды «Правда» недоступна', await evaluate("document.querySelector('#choice-truth').disabled === true"));
+  check('Правда остаётся доступной следующему игроку', await evaluate("document.querySelector('#choice-truth').disabled === false"));
+  check('Действие доступно следующему игроку', await evaluate("document.querySelector('#choice-dare').disabled === false"));
 
+  /* Кто уже получил «Действие» — тому в следующий ход оно закрыто. */
+  const dareByPlayer = {};
+  const dareOwner = await evaluate("document.querySelector('#player-name').textContent.trim()");
   await tap('#choice-dare');
   await sleep(420);
   check('Тап по «Действие» открывает задание', await evaluate("document.querySelector('#card-stage').hidden === false && document.querySelector('#card-type').dataset.type === 'dare'"));
+  dareByPlayer[dareOwner] = true;
 
   /* ---------- Безопасность во время игры ---------- */
   await tap('#game-safety');
@@ -309,6 +314,49 @@ async function main() {
   await tap('#safety-continue');
   await sleep(280);
   check('Тап по «Продолжить» закрывает окно', await evaluate("document.querySelector('#safety-dialog').open === false"));
+
+  /* ---------- Персональный лимит «Действия» ---------- */
+  let ruleTappedSeen = false;
+  let ruleOnlyOwner = true;
+
+  await tap('#btn-done');
+  await sleep(460);
+
+  for (let round = 0; round < 12; round += 1) {
+    const state = await evaluate(`(function () {
+      return {
+        choosing: document.querySelector('#choice-stage').hidden === false,
+        player: document.querySelector('#player-name').textContent.trim(),
+        truthDisabled: document.querySelector('#choice-truth').disabled,
+        dareDisabled: document.querySelector('#choice-dare').disabled,
+        note: document.querySelector('#choice-note').hidden ? '' : document.querySelector('#choice-note').textContent.trim()
+      };
+    })()`);
+    if (!state.choosing) break;
+
+    const expectedBlock = dareByPlayer[state.player] === true;
+    check('Раунд ' + (round + 1) + ': «Действие» ' + (expectedBlock ? 'закрыто' : 'открыто') + ' у ' + state.player, state.dareDisabled === expectedBlock, 'disabled=' + state.dareDisabled);
+    if (state.truthDisabled) ruleOnlyOwner = false;
+    if (expectedBlock) {
+      ruleTappedSeen = true;
+      if (state.note.indexOf('Два действия подряд') === -1 || state.note.indexOf(state.player) === -1) ruleOnlyOwner = false;
+      break;
+    }
+
+    await tap('#choice-dare');
+    await sleep(340);
+    const type = await evaluate("document.querySelector('#card-type').dataset.type");
+    if (type === 'dare') dareByPlayer[state.player] = true;
+    await tap('#btn-done');
+    await sleep(420);
+  }
+
+  check('Лимит «Действия» срабатывает тапом через круг игроков', ruleTappedSeen === true);
+  check('Лимит «Действия» закрывает только виновника', ruleOnlyOwner === true);
+
+  await tap('#choice-truth');
+  await sleep(420);
+  check('Вместо закрытого действия открывается правда', await evaluate("document.querySelector('#card-stage').hidden === false && document.querySelector('#card-type').dataset.type === 'truth'"));
 
   /* ---------- Стоп и итог ---------- */
   await tap('#game-stop');
@@ -330,12 +378,28 @@ async function main() {
   await sleep(520);
   check('На 320px «Начать игру» запускает игру', await evaluate("document.querySelector('#screen-game').hidden === false"));
   await checkHits('Выбор карточки 320px');
+  const skipper = await evaluate("document.querySelector('#player-name').textContent.trim()");
   await tap('#choice-dare');
   await sleep(420);
   await checkHits('Карточка 320px');
   await tap('#btn-skip');
   await sleep(500);
   check('Тап по «Пропустить» на 320px возвращает выбор', await evaluate("document.querySelector('#choice-stage').hidden === false"));
+
+  /* Пропуск без штрафа: игрок снова может взять «Действие». */
+  let backToSkipper = false;
+  for (let i = 0; i < 6; i += 1) {
+    const name = await evaluate("document.querySelector('#player-name').textContent.trim()");
+    if (name === skipper) {
+      backToSkipper = true;
+      break;
+    }
+    await tap('#choice-truth');
+    await sleep(340);
+    await tap('#btn-done');
+    await sleep(400);
+  }
+  check('После пропуска игрок снова может выбрать «Действие»', backToSkipper === true && (await evaluate("document.querySelector('#choice-dare').disabled === false")));
 
   /* ---------- Консоль ---------- */
   check('Нет ошибок в консоли', logs.length === 0, logs.join(' | '));

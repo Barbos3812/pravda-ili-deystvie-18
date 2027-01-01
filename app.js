@@ -849,7 +849,8 @@
       stopWord: source.stopWord,
       decks: buildDecks(pack, source.level, source.category),
       lastId: null,
-      lastType: null,
+      lastTypeByPlayer: names.map(function () { return null; }),
+      typeRollback: null,
       choosing: true,
       current: null,
       playerIndex: 0,
@@ -906,31 +907,29 @@
     var types = availableTypes();
     var hasTruth = types.indexOf('truth') !== -1;
     var hasDare = types.indexOf('dare') !== -1;
-    var blockTruth = hasTruth && hasDare && game.lastType === 'truth';
+    /* Лимит персональный: у кого прошлая карточка была «Действием» — тому сейчас правда. */
+    var blockDare = hasDare && hasTruth && game.lastTypeByPlayer[game.playerIndex] === 'dare';
 
     var truthBtn = $('#choice-truth');
     var dareBtn = $('#choice-dare');
     var note = $('#choice-note');
 
-    if (truthBtn) {
-      truthBtn.disabled = !hasTruth || blockTruth;
-      truthBtn.classList.toggle('is-blocked', blockTruth);
-    }
-    if (dareBtn) dareBtn.disabled = !hasDare;
+    if (truthBtn) truthBtn.disabled = !hasTruth;
+    if (dareBtn) dareBtn.disabled = !hasDare || blockDare;
 
     var truthMeta = $('#choice-truth-meta');
     if (truthMeta) {
       truthMeta.textContent = !hasTruth
         ? 'Категория «Действие»'
-        : blockTruth
-          ? 'Недоступно: была правда'
-          : game.decks.truth.length + ' ' + plural(game.decks.truth.length, ['вопрос', 'вопроса', 'вопросов']);
+        : game.decks.truth.length + ' ' + plural(game.decks.truth.length, ['вопрос', 'вопроса', 'вопросов']);
     }
     var dareMeta = $('#choice-dare-meta');
     if (dareMeta) {
       dareMeta.textContent = !hasDare
         ? 'Категория «Правда»'
-        : game.decks.dare.length + ' ' + plural(game.decks.dare.length, ['задание', 'задания', 'заданий']);
+        : blockDare
+          ? 'Недоступно: было действие'
+          : game.decks.dare.length + ' ' + plural(game.decks.dare.length, ['задание', 'задания', 'заданий']);
     }
 
     var noteText = '';
@@ -938,8 +937,8 @@
       noteText = 'Выбрана категория «Действие» — в этом вечере только задания.';
     } else if (!hasDare) {
       noteText = 'Выбрана категория «Правда» — в этом вечере только вопросы.';
-    } else if (blockTruth) {
-      noteText = 'Две правды подряд нельзя: ' + player + ', сейчас — действие.';
+    } else if (blockDare) {
+      noteText = 'Два действия подряд нельзя: ' + player + ', сейчас — правда.';
     }
     if (note) {
       note.textContent = noteText;
@@ -951,7 +950,7 @@
 
     if (options && options.focus) {
       window.requestAnimationFrame(function () {
-        var target = !hasTruth || blockTruth ? dareBtn : truthBtn;
+        var target = !hasTruth ? dareBtn : truthBtn;
         if (target && !target.disabled) target.focus({ preventScroll: true });
       });
     }
@@ -965,8 +964,8 @@
       showToast('В выбранной категории нет карточек этого типа.');
       return;
     }
-    if (type === 'truth' && types.indexOf('dare') !== -1 && game.lastType === 'truth') {
-      showToast('Две правды подряд нельзя — выберите действие.');
+    if (type === 'dare' && types.indexOf('truth') !== -1 && game.lastTypeByPlayer[game.playerIndex] === 'dare') {
+      showToast('Два действия подряд нельзя — выберите правду.');
       return;
     }
 
@@ -979,7 +978,11 @@
     game.choosing = false;
     game.current = card;
     game.lastId = card.id;
-    game.lastType = type;
+    game.typeRollback = {
+      index: game.playerIndex,
+      previous: game.lastTypeByPlayer[game.playerIndex]
+    };
+    game.lastTypeByPlayer[game.playerIndex] = type;
     game.locked = false;
 
     var choice = $('#choice-stage');
@@ -1117,7 +1120,12 @@
       game.perPlayer[game.playerIndex] += 1;
     } else {
       game.skipped += 1;
+      /* Пропуск без штрафа: карточка не выполнена — прежний тип возвращается. */
+      if (game.typeRollback && game.typeRollback.index === game.playerIndex) {
+        game.lastTypeByPlayer[game.playerIndex] = game.typeRollback.previous;
+      }
     }
+    game.typeRollback = null;
 
     clearPending();
     if (cardEl) {
@@ -1175,7 +1183,6 @@
       }
       game.current = next;
       game.lastId = next.id;
-      game.lastType = type;
       renderCard(next);
       startTimer();
       setGameStatus('Другая карточка «' + typeLabel(type) + '». Без штрафа.');

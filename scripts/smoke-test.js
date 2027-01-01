@@ -233,25 +233,39 @@ async function main() {
   const seen = new Set();
   const outside = [];
   const drawnTypes = [];
-  let truthBlockedAfterTruth = null;
-  let truthOpenAfterDare = null;
+  const lastTypeByPlayer = {};
+  let blockSeen = false;
+  let blockOnlyForOwner = true;
+  let truthAlwaysOpen = true;
 
   for (let i = 0; i < 14; i += 1) {
     const choice = await evaluate(`(function () {
       return {
         choosing: document.querySelector('#choice-stage').hidden === false,
+        player: document.querySelector('#player-name').textContent.trim(),
         truthDisabled: document.querySelector('#choice-truth').disabled,
         dareDisabled: document.querySelector('#choice-dare').disabled,
         note: document.querySelector('#choice-note').hidden ? '' : document.querySelector('#choice-note').textContent.trim()
       };
     })()`);
-    check('Раунд ' + (i + 1) + ': показан выбор типа карточки', choice.choosing === true && choice.dareDisabled === false);
+    check('Раунд ' + (i + 1) + ': показан выбор типа карточки', choice.choosing === true);
 
-    const lastType = drawnTypes[drawnTypes.length - 1] || null;
-    if (lastType === 'truth') truthBlockedAfterTruth = choice.truthDisabled;
-    if (lastType === 'dare') truthOpenAfterDare = choice.truthDisabled === false;
+    /* Правило персональное: «Действие» закрыто только тому, у кого оно было прошлым. */
+    const expectedBlock = lastTypeByPlayer[choice.player] === 'dare';
+    check(
+      'Раунд ' + (i + 1) + ': «Действие» ' + (expectedBlock ? 'закрыто' : 'открыто') + ' у ' + choice.player,
+      choice.dareDisabled === expectedBlock,
+      'disabled=' + choice.dareDisabled
+    );
+    if (choice.truthDisabled) truthAlwaysOpen = false;
+    if (expectedBlock) {
+      blockSeen = true;
+      if (choice.note.indexOf('Два действия подряд') === -1 || choice.note.indexOf(choice.player) === -1) {
+        blockOnlyForOwner = false;
+      }
+    }
 
-    const want = choice.truthDisabled ? 'dare' : (i % 2 === 0 ? 'truth' : 'dare');
+    const want = choice.dareDisabled ? 'truth' : 'dare';
     await evaluate("document.querySelector('#choice-" + want + "').click(); true");
     await sleep(240);
 
@@ -266,6 +280,7 @@ async function main() {
     })()`);
     check('Раунд ' + (i + 1) + ': карточка соответствует выбору', state.type === want, want + ' → ' + state.type);
     drawnTypes.push(state.type);
+    lastTypeByPlayer[choice.player] = state.type;
     seen.add(state.text);
     if (!state.classic || state.adult) outside.push(state.text);
     await evaluate("document.querySelector('#btn-done').click(); true");
@@ -273,9 +288,9 @@ async function main() {
   }
   check('Все вытянутые карточки — из обычной версии', outside.length === 0, outside.join(' | '));
   check('Карточки не повторяются подряд', seen.size >= 12, 'уникальных: ' + seen.size);
-  check('После правды выбор правды заблокирован', truthBlockedAfterTruth === true, String(truthBlockedAfterTruth));
-  check('После действия правда снова доступна', truthOpenAfterDare === true, String(truthOpenAfterDare));
-  check('Ни одной пары правд подряд', drawnTypes.every(function (type, index) { return index === 0 || !(type === 'truth' && drawnTypes[index - 1] === 'truth'); }), drawnTypes.join(','));
+  check('Лимит «Действия» действительно срабатывал', blockSeen === true);
+  check('Лимит «Действия» касается только своего игрока', blockOnlyForOwner === true);
+  check('Правда доступна в каждом раунде', truthAlwaysOpen === true);
 
   await evaluate("document.querySelector('#game-stop').click(); true");
   await sleep(450);
