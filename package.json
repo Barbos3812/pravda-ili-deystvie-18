@@ -8,6 +8,7 @@
     "start": "node server.js",
     "validate": "node scripts/validate-cards.js",
     "test": "node scripts/smoke-test.js",
+    "test:tap": "node scripts/tap-test.js",
     "shots": "node scripts/capture.js"
   },
   "engines": {

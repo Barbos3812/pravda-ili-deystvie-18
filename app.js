@@ -1698,7 +1698,7 @@
     }
 
     document.addEventListener('click', function (event) {
-      var modeButton = event.target.closest('[data-mode]');
+      var modeButton = event.target.closest('.mode-switch__btn[data-mode]');
       if (!modeButton) return;
       event.preventDefault();
       requestMode(modeButton.getAttribute('data-mode'));
