@@ -36,6 +36,7 @@ PORT=8080 node server.js
 npm run dev      # то же самое, что node server.js
 npm run validate # проверка обеих колод
 npm test         # дымовой тест в headless Chrome
+npm run test:tap # тапы по всем кнопкам на телефоне (390 и 320 px)
 ```
 
 Зависимостей нет — `npm install` ничего не скачивает.
@@ -225,10 +226,11 @@ pravda-ili-deystvie/
 ├─ cards.js                 # 200 карточек 18+ → window.TOD_CONTENT
 ├─ cards-classic.js         # 200 обычных карточек → window.TOD_CLASSIC
 ├─ server.js                # статический сервер без зависимостей
-├─ package.json             # dev / start / validate / test
+├─ package.json             # dev / start / validate / test / test:tap
 ├─ scripts/
 │  ├─ validate-cards.js     # проверка обеих колод
 │  ├─ smoke-test.js         # тест версий, игры и адаптивности
+│  ├─ tap-test.js           # реальные касания по кнопкам на 390 и 320 px
 │  └─ capture.js            # скриншоты через headless Chrome
 └─ screenshots/
 ```
